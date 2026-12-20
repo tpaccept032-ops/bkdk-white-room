@@ -374,10 +374,6 @@
       <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FFF1E8] text-[#C26B42] border border-[#FFD6BF]">캇데쿠</span>
     </div>
     <div class="flex items-center gap-2 text-xs text-slate-500">
-      <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200/80">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#88DFC3]"></span>
-        현재 대기 <strong id="live-wait-count" class="text-slate-700">14</strong>명
-      </span>
       <span id="header-room-badge" class="hidden px-2.5 py-1 rounded-full bg-white border border-slate-200/80 font-mono text-[11px] text-slate-700"></span>
     </div>
   </header>
@@ -411,7 +407,7 @@
           </div>
 
           <div>
-            <span class="block text-xs font-bold text-slate-600 mb-1.5">희망 인원 (2~4명)</span>
+            <span class="block text-xs font-bold text-slate-600 mb-1.5">방 인원 (2~4명)</span>
             <div class="grid grid-cols-3 gap-2" id="capacity-group">
               <button type="button" data-cap="2" class="cap-btn rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-bold text-slate-600 transition">2명</button>
               <button type="button" data-cap="3" class="cap-btn rounded-xl border border-[#FFD6BF] bg-[#FFF1E8] py-2.5 text-sm font-bold text-[#C26B42] transition">3명</button>
@@ -420,7 +416,6 @@
           </div>
         </div>
 
-        <!-- 요청사항: 안내 카드 3칸 제거 + 하얀색 글자 버튼 -->
         <button id="btn-start-match" type="button"
           class="w-full rounded-2xl bg-[#FFB38A] py-3.5 text-sm font-extrabold text-white shadow-lg shadow-[#FFB38A]/35 hover:brightness-95 active:scale-[0.99] transition">
           랜덤 방 입장 &amp; 매칭 시작
@@ -442,13 +437,13 @@
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#FFF1E8] mb-4">
           <div class="w-6 h-6 rounded-full border-2 border-[#FFB38A] border-t-transparent animate-spin"></div>
         </div>
-        <h2 class="text-xl font-extrabold text-slate-900 mb-1">새하얀 방으로 매칭 중...</h2>
-        <p id="match-status-text" class="text-xs text-slate-500 mb-6">참가자를 모으고 있습니다.</p>
+        <h2 class="text-xl font-extrabold text-slate-900 mb-1">새하얀 방으로 이동 중...</h2>
+        <p id="match-status-text" class="text-xs text-slate-500 mb-6">방 세팅을 준비하고 있습니다.</p>
 
         <div id="match-slots" class="grid grid-cols-2 gap-2.5 mb-6"></div>
 
         <button id="btn-cancel-match" type="button" class="text-xs font-semibold text-slate-400 hover:text-slate-600">
-          매칭 취소
+          취소
         </button>
       </div>
     </section>
@@ -605,34 +600,25 @@
 
   <script>
     // =========================================
-    // 1. 룰렛 데이터 (주제 110+ / 관계 45+ / 행동 520+)
+    // 1. 룰렛 데이터 (주제 113 / 관계 47 / 행동 520)
     // =========================================
     const REEL1_TOPICS = ["프로 히어로", "유에이 고등학교", "마피아", "인어", "신×인간", "오메가버스", "센티넬버스", "네임버스", "하나하키", "아포칼립스", "좀비 사태", "사극", "동양풍", "서양 판타지", "로맨스 판타지", "퇴마사", "사신", "뱀파이어", "수인", "요괴", "천사×악마", "대학생 캠퍼스", "오피스 직장인", "연예계 아이돌", "배우×매니저", "카페 알바", "편의점 야간", "기숙사 룸메이트", "동거", "소꿉친구", "회귀", "타임루프", "평행세계", "기억상실", "개성 사고", "유아화", "소형화", "빌런 데쿠", "빌런 바쿠고", "스파이", "형사×용의자", "의사×환자", "교사×제자", "왕×기사", "마법학교", "드래곤", "구미호", "도깨비", "우주선 조난", "사이버펑크", "느와르", "탐정", "해적", "서커스", "호텔리어", "요리사", "밴드", "스포츠 선수", "야쿠자", "경호원", "암살자", "비밀결사", "폐병원", "무인도", "설산 조난", "비 오는 골목", "막차 놓친 밤", "옥상", "보건실", "도서관", "노래방", "게임 속", "소설 빙의", "계약 연애", "위장 결혼", "정략 결혼", "이웃사촌", "선후배", "군대", "경찰", "소방관", "법정", "방송국", "미술관", "꽃집", "책방", "바(Bar)", "옥탑방", "한옥", "온천 여행", "여름 축제", "크리스마스", "할로윈", "졸업식", "입학식", "체육대회", "수학여행", "합숙 훈련", "야간 순찰", "재난 현장", "비밀 기지", "연구실", "감옥", "경매장", "무도회", "가면 파티", "폐교", "지하철", "기차 여행", "바닷가", "숲속 오두막", "장례식", "동창회"];
     const REEL2_PAIRS = ["바쿠고가 미도리야에게", "미도리야가 바쿠고에게", "서로가 서로에게", "술 취한 바쿠고가 미도리야에게", "술 취한 미도리야가 바쿠고에게", "다친 바쿠고가 미도리야에게", "다친 미도리야가 바쿠고에게", "기억 잃은 바쿠고가 미도리야에게", "기억 잃은 미도리야가 바쿠고에게", "질투하는 바쿠고가 미도리야에게", "질투하는 미도리야가 바쿠고에게", "울고 있는 미도리야에게 바쿠고가", "울고 있는 바쿠고에게 미도리야가", "잠결의 바쿠고가 미도리야에게", "잠결의 미도리야가 바쿠고에게", "흑화한 바쿠고가 미도리야에게", "흑화한 미도리야가 바쿠고에게", "도망친 미도리야에게 바쿠고가", "도망친 바쿠고에게 미도리야가", "숨어 있는 미도리야에게 바쿠고가", "숨어 있는 바쿠고에게 미도리야가", "비 맞은 바쿠고가 미도리야에게", "비 맞은 미도리야가 바쿠고에게", "열 나는 바쿠고가 미도리야에게", "열 나는 미도리야가 바쿠고에게", "화난 바쿠고가 미도리야에게", "화난 미도리야가 바쿠고에게", "부끄러워하는 바쿠고가 미도리야에게", "부끄러워하는 미도리야가 바쿠고에게", "어려진 바쿠고가 미도리야에게", "어려진 미도리야가 바쿠고에게", "작아진 미도리야에게 바쿠고가", "작아진 바쿠고에게 미도리야가", "지친 바쿠고가 미도리야에게", "지친 미도리야가 바쿠고에게", "초조한 바쿠고가 미도리야에게", "초조한 미도리야가 바쿠고에게", "오해한 바쿠고가 미도리야에게", "오해한 미도리야가 바쿠고에게", "고집 부리는 바쿠고에게 미도리야가", "고집 부리는 미도리야에게 바쿠고가", "먼저 떠난 바쿠고에게 미도리야가", "먼저 떠난 미도리야에게 바쿠고가", "밤샘한 바쿠고가 미도리야에게", "밤샘한 미도리야가 바쿠고에게", "우연히 마주친 바쿠고가 미도리야에게", "우연히 마주친 미도리야가 바쿠고에게"];
     const REEL3_ACTIONS = ["고백하기", "키스하기", "손 잡기", "껴안기", "백허그하기", "이마 맞대기", "볼 꼬집기", "머리 쓰다듬기", "머리 묶어주기", "어깨 기대기", "무릎 베고 눕기", "벽치기", "턱 들어올리기", "눈물 닦아주기", "귓속말하기", "이름 부르기", "반지 끼워주기", "목걸이 걸어주기", "꽃다발 건네기", "편지 전하기", "좋아한다고 인정하기", "질투 티 내기", "삐지기", "달래주기", "사과하기", "용서해주기", "애교 부리기", "부끄러워하며 피하기", "시선 피하기", "빤히 쳐다보기", "웃음 참기", "울음 터뜨리기", "기습 뽀뽀하기", "손등에 입맞추기", "눈가에 키스하기", "목덜미에 얼굴 묻기", "품에 가두기", "데려다주기", "기다려주기", "재회하기", "이별 통보하기", "붙잡기", "밀쳐내기", "다시 끌어안기", "약속하기", "비밀 말하기", "거짓말하기", "진심 들키기", "마음 확인하기", "동거 제안하기", "우산 씌워주기", "겉옷 덮어주기", "간호하기", "죽 끓여주기", "밥 먹여주기", "약 챙겨주기", "붕대 감아주기", "밴드 붙여주기", "연고 발라주기", "열 재주기", "이불 덮어주기", "업어주기", "공주님 안기", "부축하기", "수건으로 닦아주기", "드라이기 말려주기", "머리 감겨주기", "커피 타주기", "우유 데워주기", "야식 만들어주기", "도시락 싸주기", "장 봐주기", "짐 들어주기", "신발 끈 묶어주기", "넥타이 매주기", "단추 채워주기", "지퍼 올려주기", "장갑 끼워주기", "목도리 둘러주기", "핫팩 건네기", "부채질해주기", "잠들 때까지 지켜보기", "깨워주기", "알람 대신 울려주기", "마중 나가기", "배웅하기", "집까지 데려오기", "재워주기", "같이 요리하기", "설거지 내기하기", "청소 돕기", "빨래 개주기", "가방 메주기", "안경 닦아주기", "책 읽어주기", "공부 알려주기", "필기 빌려주기", "노트 훔쳐보기", "사진 찍어주기", "그림 그려주기", "선물 숨겨두기", "총 겨누기", "칼 겨누기", "목 조르기", "멱살 잡기", "벽에 밀치기", "바닥에 눕히기", "손목 잡기", "발목 잡기", "수갑 채우기", "밧줄로 묶기", "입 막기", "눈 가리기", "감금하기", "납치하기", "구출하기", "탈출하기", "도망치기", "추격하기", "숨겨주기", "대신 맞기", "몸 던져 막기", "피 닦아주기", "상처 핥아주기", "독 빼주기", "치료해주기", "기절한 몸 옮기기", "주워오기", "길들이기", "복종시키기", "반항하기", "배신하기", "배신 용서하기", "거래 제안하기", "협박하기", "약점 잡기", "증거 숨기기", "정체 들키기", "정체 밝히기", "가면 벗기기", "목줄 채우기", "목줄 끊기", "계약 맺기", "저주 풀기", "저주 대신 받기", "피 마시기", "피 나눠주기", "마력 주입하기", "영혼 공유하기", "기억 지우기", "기억 되찾게 하기", "꿈속에서 만나기", "시간 되돌리기", "소원 들어주기", "기도 들어주기", "제물로 바치기", "신탁 내리기", "봉인 풀기", "봉인하기", "주접 떨기", "오해하기", "헛소리하기", "잠꼬대하기", "코 골다 깨기", "넘어지며 안기", "물 뿌리기", "음식 쏟기", "요리 망치기", "길 잃기", "문 잠가버리기", "엘리베이터 갇히기", "정전돼서 붙어있기", "귀신 보고 매달리기", "벌레 잡아주기", "노래 불러주기", "춤추기", "내기 지기", "벌칙 받기", "장난치기", "놀리기", "복수하기", "몰래 사진 찍기", "일기장 들키기", "통화 엿듣기", "핸드폰 바꾸기", "옷 바꿔 입기", "변장시켜주기", "화장시켜주기", "염색해주기", "향수 뿌려주기", "목소리 흉내내기", "거울 보며 연습하기", "밤샘 수다 떨기", "비밀 공유하기", "취해서 매달리기", "취해서 고백하기", "실수로 문자 보내기", "전화 잘못 걸기", "알람 못 듣고 지각하기", "우산 잃어버리기", "지갑 빌려주기", "돈 빌려달라기", "밥 사주기", "간식 뺏어먹기", "한 입만 달라기", "머리 헝클어뜨리기", "볼 찌르기", "간지럽히기", "다리 걸기", "소파 차지하기", "침대 뺏기", "몰래 손 잡기", "몰래 껴안기", "몰래 키스하기", "몰래 고백하기", "몰래 기다리기", "몰래 데려다주기", "몰래 숨겨주기", "몰래 간호하기", "몰래 업어주기", "몰래 지켜보기", "몰래 달래주기", "몰래 사과하기", "몰래 붙잡기", "몰래 찾아내기", "몰래 구해주기", "몰래 밀쳐내기", "몰래 머리 쓰다듬기", "몰래 눈물 닦기", "몰래 비밀 지키기", "몰래 약속하기", "몰래 전화 걸기", "몰래 편지 남기기", "몰래 옷 입혀주기", "몰래 우산 씌워주기", "몰래 총 겨누기", "몰래 칼 내려놓기", "몰래 상처 치료하기", "몰래 이름 부르기", "몰래 목소리 듣기", "몰래 거짓말하기", "몰래 진심 전하기", "몰래 밥 챙겨주기", "몰래 이불 덮어주기", "몰래 수갑 풀기", "몰래 기억 떠올리기", "몰래 선물 주기", "몰래 질투하기", "억지로 손 잡기", "억지로 껴안기", "억지로 키스하기", "억지로 고백하기", "억지로 기다리기", "억지로 데려다주기", "억지로 숨겨주기", "억지로 간호하기", "억지로 업어주기", "억지로 지켜보기", "억지로 달래주기", "억지로 사과하기", "억지로 붙잡기", "억지로 찾아내기", "억지로 구해주기", "억지로 밀쳐내기", "억지로 머리 쓰다듬기", "억지로 눈물 닦기", "억지로 비밀 지키기", "억지로 약속하기", "억지로 사진 찍기", "억지로 전화 걸기", "억지로 편지 남기기", "억지로 옷 입혀주기", "억지로 우산 씌워주기", "억지로 총 겨누기", "억지로 칼 내려놓기", "억지로 상처 치료하기", "억지로 이름 부르기", "억지로 목소리 듣기", "억지로 거짓말하기", "억지로 진심 전하기", "억지로 밥 챙겨주기", "억지로 이불 덮어주기", "억지로 수갑 풀기", "억지로 기억 떠올리기", "억지로 선물 주기", "억지로 질투하기", "조심스레 손 잡기", "조심스레 껴안기", "조심스레 키스하기", "조심스레 고백하기", "조심스레 기다리기", "조심스레 데려다주기", "조심스레 숨겨주기", "조심스레 간호하기", "조심스레 업어주기", "조심스레 지켜보기", "조심스레 달래주기", "조심스레 사과하기", "조심스레 붙잡기", "조심스레 찾아내기", "조심스레 구해주기", "조심스레 밀쳐내기", "조심스레 머리 쓰다듬기", "조심스레 눈물 닦기", "조심스레 비밀 지키기", "조심스레 약속하기", "조심스레 사진 찍기", "조심스레 전화 걸기", "조심스레 편지 남기기", "조심스레 옷 입혀주기", "조심스레 우산 씌워주기", "조심스레 총 겨누기", "조심스레 칼 내려놓기", "조심스레 상처 치료하기", "조심스레 이름 부르기", "조심스레 목소리 듣기", "조심스레 거짓말하기", "조심스레 진심 전하기", "조심스레 밥 챙겨주기", "조심스레 이불 덮어주기", "조심스레 수갑 풀기", "조심스레 기억 떠올리기", "조심스레 선물 주기", "조심스레 질투하기", "다급하게 손 잡기", "다급하게 껴안기", "다급하게 키스하기", "다급하게 고백하기", "다급하게 기다리기", "다급하게 데려다주기", "다급하게 숨겨주기", "다급하게 간호하기", "다급하게 업어주기", "다급하게 지켜보기", "다급하게 달래주기", "다급하게 사과하기", "다급하게 붙잡기", "다급하게 찾아내기", "다급하게 구해주기", "다급하게 밀쳐내기", "다급하게 머리 쓰다듬기", "다급하게 눈물 닦기", "다급하게 비밀 지키기", "다급하게 약속하기", "다급하게 사진 찍기", "다급하게 전화 걸기", "다급하게 편지 남기기", "다급하게 옷 입혀주기", "다급하게 우산 씌워주기", "다급하게 총 겨누기", "다급하게 칼 내려놓기", "다급하게 상처 치료하기", "다급하게 이름 부르기", "다급하게 목소리 듣기", "다급하게 거짓말하기", "다급하게 진심 전하기", "다급하게 밥 챙겨주기", "다급하게 이불 덮어주기", "다급하게 수갑 풀기", "다급하게 기억 떠올리기", "다급하게 선물 주기", "다급하게 질투하기", "장난스레 손 잡기", "장난스레 껴안기", "장난스레 키스하기", "장난스레 고백하기", "장난스레 기다리기", "장난스레 데려다주기", "장난스레 숨겨주기", "장난스레 간호하기", "장난스레 업어주기", "장난스레 지켜보기", "장난스레 달래주기", "장난스레 사과하기", "장난스레 붙잡기", "장난스레 찾아내기", "장난스레 구해주기", "장난스레 밀쳐내기", "장난스레 머리 쓰다듬기", "장난스레 눈물 닦기", "장난스레 비밀 지키기", "장난스레 약속하기", "장난스레 사진 찍기", "장난스레 전화 걸기", "장난스레 편지 남기기", "장난스레 옷 입혀주기", "장난스레 우산 씌워주기", "장난스레 총 겨누기", "장난스레 칼 내려놓기", "장난스레 상처 치료하기", "장난스레 이름 부르기", "장난스레 목소리 듣기", "장난스레 거짓말하기", "장난스레 진심 전하기", "장난스레 밥 챙겨주기", "장난스레 이불 덮어주기", "장난스레 수갑 풀기", "장난스레 기억 떠올리기", "장난스레 선물 주기", "장난스레 질투하기", "무뚝뚝하게 손 잡기", "무뚝뚝하게 껴안기", "무뚝뚝하게 키스하기", "무뚝뚝하게 고백하기", "무뚝뚝하게 기다리기", "무뚝뚝하게 데려다주기", "무뚝뚝하게 숨겨주기", "무뚝뚝하게 간호하기", "무뚝뚝하게 업어주기", "무뚝뚝하게 지켜보기", "무뚝뚝하게 달래주기", "무뚝뚝하게 사과하기", "무뚝뚝하게 붙잡기", "무뚝뚝하게 찾아내기", "무뚝뚝하게 구해주기", "무뚝뚝하게 밀쳐내기", "무뚝뚝하게 머리 쓰다듬기", "무뚝뚝하게 눈물 닦기", "무뚝뚝하게 비밀 지키기", "무뚝뚝하게 약속하기", "무뚝뚝하게 사진 찍기", "무뚝뚝하게 전화 걸기", "무뚝뚝하게 편지 남기기", "무뚝뚝하게 옷 입혀주기", "무뚝뚝하게 우산 씌워주기", "무뚝뚝하게 총 겨누기", "무뚝뚝하게 칼 내려놓기", "무뚝뚝하게 상처 치료하기", "무뚝뚝하게 이름 부르기", "무뚝뚝하게 목소리 듣기", "무뚝뚝하게 거짓말하기", "무뚝뚝하게 진심 전하기", "무뚝뚝하게 밥 챙겨주기", "무뚝뚝하게 이불 덮어주기", "무뚝뚝하게 수갑 풀기", "무뚝뚝하게 기억 떠올리기", "무뚝뚝하게 선물 주기", "무뚝뚝하게 질투하기", "울먹이며 손 잡기", "울먹이며 껴안기", "울먹이며 키스하기", "울먹이며 고백하기", "울먹이며 기다리기", "울먹이며 데려다주기", "울먹이며 숨겨주기", "울먹이며 간호하기", "울먹이며 업어주기", "울먹이며 지켜보기", "울먹이며 달래주기", "울먹이며 사과하기", "울먹이며 붙잡기", "울먹이며 찾아내기", "울먹이며 구해주기", "울먹이며 밀쳐내기", "울먹이며 머리 쓰다듬기", "울먹이며 눈물 닦기", "울먹이며 비밀 지키기", "울먹이며 약속하기", "울먹이며 사진 찍기", "울먹이며 전화 걸기", "울먹이며 편지 남기기", "울먹이며 옷 입혀주기", "울먹이며 우산 씌워주기", "울먹이며 총 겨누기", "울먹이며 칼 내려놓기", "울먹이며 상처 치료하기", "울먹이며 이름 부르기", "울먹이며 목소리 듣기", "울먹이며 거짓말하기", "울먹이며 진심 전하기", "울먹이며 밥 챙겨주기", "울먹이며 이불 덮어주기", "울먹이며 수갑 풀기", "울먹이며 기억 떠올리기", "울먹이며 선물 주기", "울먹이며 질투하기", "웃으며 손 잡기", "웃으며 껴안기", "웃으며 키스하기", "웃으며 고백하기", "웃으며 기다리기", "웃으며 데려다주기", "웃으며 숨겨주기", "웃으며 간호하기", "웃으며 업어주기", "웃으며 지켜보기", "웃으며 달래주기", "웃으며 사과하기", "웃으며 붙잡기", "웃으며 찾아내기", "웃으며 구해주기", "웃으며 밀쳐내기", "웃으며 머리 쓰다듬기", "웃으며 눈물 닦기", "웃으며 비밀 지키기", "웃으며 약속하기", "웃으며 사진 찍기", "웃으며 전화 걸기", "웃으며 편지 남기기", "웃으며 옷 입혀주기", "웃으며 우산 씌워주기", "웃으며 총 겨누기", "웃으며 칼 내려놓기", "웃으며 상처 치료하기", "웃으며 이름 부르기", "웃으며 목소리 듣기", "웃으며 거짓말하기", "웃으며 진심 전하기", "웃으며 밥 챙겨주기", "웃으며 이불 덮어주기", "웃으며 수갑 풀기", "웃으며 기억 떠올리기", "웃으며 선물 주기", "웃으며 질투하기", "밤새 손 잡기", "밤새 껴안기", "밤새 키스하기", "밤새 고백하기", "밤새 기다리기", "밤새 데려다주기"];
     const COUNT_OPTIONS = [100, 300, 500, 1000, 3000, 5000, 10000];
 
-    const STORAGE_KEY = 'sseolmotbang_bkdk_v4_state';
+    const STORAGE_KEY = 'sseolmotbang_bkdk_v5_nobot';
     const RANDOM_NICKS = ['폭발감자', '올마이트팬', '캇데쿠러버', '새벽감성', '히어로노트', '오렌지민트', '마운틴데쿠', '그라데이션'];
-    const BOT_NAMES = ['웅영매점빵', '다이나마이트', '노트13권', '개성사고중', '새하얀방문지기'];
-    const BOT_LINES = [
-      '헐 이번 조합 완전 맛도리다... 어떻게 풀어야 하지?',
-      '일단 도입부 분위기부터 잡아볼게요! 조용한 공간에 둘만 남아있는 걸로 시작해도 좋을 듯요.',
-      '여기서 바쿠고가 먼저 말 걸기엔 자존심 상해할 것 같고, 행동으로 티 내는 쪽이 더 캇데쿠답네요.',
-      '미도리야는 처음엔 당황해서 말 더듬다가도 결국 바쿠고 진심 눈치챌 것 같아요.',
-      '이 설정이면 시선 처리랑 공기감이 진짜 중요하죠. 조금 더 길게 이어 써볼게요!',
-      '아 이거 뒷부분 상상하니까 벌써 과몰입되네요ㅋㅋㅋ 조금씩 더 풀어봅니다.'
-    ];
 
     // =========================================
-    // 2. 상태 관리
+    // 2. 상태 관리 (테스트 봇 제거 완료)
     // =========================================
     let state = {
       phase: 'lobby', // lobby | matching | roulette | room
       roomCode: '',
       capacity: 3,
       me: { name: '', chars: 0, escaped: false },
-      participants: [], // { name, isBot, chars, escaped, typing }
+      participants: [], // { name, chars, escaped, typing, isPlaceholder }
       topic: { r1: '', r2: '', r3: '' },
       targetChars: 500,
       targetMode: 'individual', // 'individual' (<=3000) | 'combined' (>=5000)
@@ -641,7 +627,6 @@
     };
 
     let matchTimer = null;
-    let botInterval = null;
     let confirmTimer = null;
     let audioCtx = null;
 
@@ -752,11 +737,6 @@
       $('cnt-r3').textContent = REEL3_ACTIONS.length;
       $('nickname-input').value = pick(RANDOM_NICKS) + Math.floor(10 + Math.random() * 89);
 
-      setInterval(() => {
-        const base = 12 + Math.floor(Math.random() * 9);
-        $('live-wait-count').textContent = base;
-      }, 5000);
-
       $('btn-rand-nick').addEventListener('click', () => {
         $('nickname-input').value = pick(RANDOM_NICKS) + Math.floor(10 + Math.random() * 89);
       });
@@ -779,7 +759,6 @@
       $('btn-buzzer').addEventListener('click', triggerEscape);
       $('btn-leave-room').addEventListener('click', () => {
         clearSavedState();
-        stopBots();
         state.phase = 'lobby';
         $('header-room-badge').classList.add('hidden');
         showView('view-lobby');
@@ -815,7 +794,6 @@
         $('escape-modal').classList.add('hidden');
         $('escape-modal').classList.remove('flex');
         clearSavedState();
-        stopBots();
         state.phase = 'lobby';
         $('header-room-badge').classList.add('hidden');
         showView('view-lobby');
@@ -854,7 +832,7 @@
     }
 
     // =========================================
-    // 7. 매칭
+    // 7. 매칭 (테스트 봇 제거 - 본인 입장 및 빈자리 표시)
     // =========================================
     function startMatching() {
       const nick = ($('nickname-input').value || '').trim() || ('익명' + Math.floor(10 + Math.random() * 89));
@@ -864,37 +842,22 @@
       state.draft = '';
       state.phase = 'matching';
 
-      const shuffledBots = [...BOT_NAMES].sort(() => Math.random() - 0.5);
       state.participants = [
-        { name: nick, isBot: false, chars: 0, escaped: false, typing: false }
+        { name: nick, chars: 0, escaped: false, typing: false, isPlaceholder: false }
       ];
 
       showView('view-matching');
       renderMatchSlots();
+      $('match-status-text').textContent = '방 코드 생성 완료! 룰렛 방으로 이동합니다.';
 
-      let step = 1;
-      matchTimer = setInterval(() => {
-        if (step < state.capacity) {
-          state.participants.push({
-            name: shuffledBots[step - 1] || ('참가자' + step),
-            isBot: true,
-            chars: 0,
-            escaped: false,
-            typing: false
-          });
-          $('match-status-text').textContent = `참가자 입장 중 (${state.participants.length} / ${state.capacity})`;
-          renderMatchSlots();
-          step++;
-        } else {
-          clearInterval(matchTimer);
-          $('match-status-text').textContent = '매칭 완료! 룰렛 방으로 이동합니다.';
-          setTimeout(() => startRouletteSequence(), 650);
-        }
-      }, 700);
+      clearTimeout(matchTimer);
+      matchTimer = setTimeout(() => {
+        startRouletteSequence();
+      }, 900);
     }
 
     function cancelMatching() {
-      clearInterval(matchTimer);
+      clearTimeout(matchTimer);
       state.phase = 'lobby';
       showView('view-lobby');
     }
@@ -908,7 +871,7 @@
         div.className = p
           ? 'rounded-2xl border border-[#C5F0E1] bg-[#EBFBF5] p-3 text-sm font-bold text-[#35846B] flex items-center justify-center gap-1.5'
           : 'rounded-2xl border border-dashed border-slate-200 bg-white/70 p-3 text-xs font-medium text-slate-400 flex items-center justify-center';
-        div.textContent = p ? (p.isBot ? p.name : `${p.name} (나)`) : '대기 중...';
+        div.textContent = p ? `${p.name} (나)` : '빈 자리 (연결 대기)';
         container.appendChild(div);
       }
     }
@@ -1116,21 +1079,20 @@
       renderParticipants();
       renderMessages();
       updateProgressUI();
-      startBots();
     }
 
     function renderParticipants() {
       const bar = $('participants-bar');
       bar.innerHTML = '';
-      state.participants.forEach(p => {
+      state.participants.forEach((p, idx) => {
         const chip = document.createElement('div');
         chip.className = 'inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1 text-xs shrink-0';
         const dotColor = p.escaped ? 'bg-[#88DFC3]' : (p.typing ? 'bg-[#FFB38A] animate-pulse' : 'bg-slate-300');
-        const label = p.isBot ? p.name : `${p.name} (나)`;
+        const label = idx === 0 ? `${p.name} (나)` : p.name;
         const status = p.escaped ? '탈출' : (p.typing ? '입력 중...' : `${p.chars}자`);
         chip.innerHTML = `
           <span class="w-2 h-2 rounded-full ${dotColor}"></span>
-          <span class="font-bold text-slate-700">${label}</span>
+          <span class="font-bold text-slate-700">${escapeHtml(label)}</span>
           <span class="text-[11px] text-slate-400">${status}</span>
         `;
         bar.appendChild(chip);
@@ -1178,8 +1140,8 @@
       let currentVal = myTotal;
       if (state.targetMode === 'combined') {
         const othersTotal = state.participants
-          .filter(p => p.isBot)
-          .reduce((sum, p) => sum + p.chars, 0);
+          .filter((_, idx) => idx > 0)
+          .reduce((sum, p) => sum + (p.chars || 0), 0);
         currentVal = myTotal + othersTotal;
         $('progress-label').textContent = `방 전체 합산 진행률 (내 글 ${myTotal}자 + 다른 참가자 ${othersTotal}자)`;
       } else {
@@ -1206,7 +1168,7 @@
         ts: Date.now()
       });
       state.me.chars += text.length;
-      const mePart = state.participants.find(p => !p.isBot);
+      const mePart = state.participants[0];
       if (mePart) mePart.chars = state.me.chars;
 
       state.draft = '';
@@ -1217,53 +1179,6 @@
       updateProgressUI();
     }
 
-    // 예시 참가자 자연스러운 연출
-    function startBots() {
-      stopBots();
-      botInterval = setInterval(() => {
-        const bots = state.participants.filter(p => p.isBot && !p.escaped);
-        if (!bots.length) return;
-        const bot = pick(bots);
-        bot.typing = true;
-        renderParticipants();
-
-        setTimeout(() => {
-          if (state.phase !== 'room') return;
-          bot.typing = false;
-          const line = pick(BOT_LINES);
-          bot.chars += line.length;
-          state.messages.push({
-            sender: bot.name,
-            text: line,
-            isMe: false,
-            isSystem: false,
-            ts: Date.now()
-          });
-          if (state.targetMode === 'individual' && bot.chars >= state.targetChars) {
-            bot.escaped = true;
-            state.messages.push({
-              sender: 'SYSTEM',
-              text: `${bot.name}님이 탈출 버저를 눌러 방에서 나갔습니다.`,
-              isMe: false,
-              isSystem: true,
-              ts: Date.now()
-            });
-          }
-          saveState();
-          renderParticipants();
-          renderMessages();
-          updateProgressUI();
-        }, 1800 + Math.random() * 1400);
-      }, 7500);
-    }
-
-    function stopBots() {
-      if (botInterval) {
-        clearInterval(botInterval);
-        botInterval = null;
-      }
-    }
-
     // =========================================
     // 11. 탈출 & 파스텔 폭죽
     // =========================================
@@ -1272,7 +1187,7 @@
       playUnlockSound();
       fireConfetti();
       state.me.escaped = true;
-      const mePart = state.participants.find(p => !p.isBot);
+      const mePart = state.participants[0];
       if (mePart) mePart.escaped = true;
       renderParticipants();
 
