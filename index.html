@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>당신은 개성사고로 이곳에 들어왔습니다. · 썰못방</title>
+  <title>bkdk-white-room · 썰못방</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/socket.io/socket.io.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -44,21 +44,34 @@
     .btn-pastel-grad:active:not(:disabled) { transform: scale(0.98); }
     .btn-pastel-grad:disabled { background: #e2e8f0; color: #94a3b8; text-shadow: none; box-shadow: none; cursor: not-allowed; }
 
+    /* 완전 하얀 배경 스토리 인트로/아웃트로 */
+    .white-story-overlay {
+      position: fixed; inset: 0; z-index: 62;
+      background: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      padding: 2rem; text-align: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.9s ease;
+    }
+    .white-story-overlay.active { opacity: 1; pointer-events: auto; }
+    .story-line {
+      font-size: clamp(1.15rem, 2.5vw, 1.6rem);
+      font-weight: 700; color: #0f172a; letter-spacing: -0.01em;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.85s ease, transform 0.85s ease;
+    }
+    .story-line.visible { opacity: 1; transform: translateY(0); }
+
     /* 페이드 & 가로 슬라이드 */
     .fade-overlay {
       position: fixed; inset: 0; z-index: 55; pointer-events: none;
       display: flex; align-items: center; justify-content: center;
       background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(6px);
-      opacity: 0; transition: opacity 0.55s ease;
+      opacity: 0; transition: opacity 0.65s ease;
     }
     .fade-overlay.show { opacity: 1; pointer-events: auto; }
-    .slide-stage {
-      width: 100%; max-width: 780px; overflow: hidden; padding: 0.5rem;
-    }
-    .slide-track {
-      display: flex; width: 200%;
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .slide-stage { width: 100%; max-width: 780px; overflow: hidden; padding: 0.5rem; }
+    .slide-track { display: flex; width: 200%; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
     .slide-track.to-count { transform: translateX(-50%); }
     .slide-panel { width: 50%; padding: 0 0.5rem; }
 
@@ -91,11 +104,9 @@
 
     /* 벽 메모장 연출 */
     .wall-memo {
-      background: #FFFBE6;
-      border: 1px solid #FDE68A;
+      background: #FFFBE6; border: 1px solid #FDE68A;
       box-shadow: 0 18px 36px -14px rgba(15, 23, 42, 0.25);
-      transform: rotate(-1.5deg);
-      position: relative;
+      transform: rotate(-1.5deg); position: relative;
     }
     .wall-pin {
       width: 14px; height: 14px; border-radius: 999px;
@@ -103,7 +114,7 @@
       margin: 0 auto 10px; box-shadow: 0 3px 6px rgba(0,0,0,0.2);
     }
 
-    /* 문 개폐 연출 */
+    /* 문 개폐 연출 (기본값: 닫힘 -> open 추가 시 열림) */
     .door-overlay {
       position: fixed; inset: 0; z-index: 65; pointer-events: none;
       display: flex; opacity: 0; transition: opacity 0.25s ease;
@@ -112,11 +123,11 @@
     .door-panel {
       width: 50%; height: 100%;
       background: linear-gradient(180deg, #fff7f2 0%, #f3fbf8 100%);
-      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex; align-items: center;
     }
-    .door-left { justify-content: flex-end; border-right: 1px solid rgba(15, 23, 42, 0.12); }
-    .door-right { justify-content: flex-start; border-left: 1px solid rgba(15, 23, 42, 0.12); }
+    .door-left { justify-content: flex-end; border-right: 1px solid rgba(15, 23, 42, 0.12); transform: translateX(0); }
+    .door-right { justify-content: flex-start; border-left: 1px solid rgba(15, 23, 42, 0.12); transform: translateX(0); }
     .door-overlay.open .door-left { transform: translateX(-100%); }
     .door-overlay.open .door-right { transform: translateX(100%); }
     .door-knob { width: 12px; height: 54px; border-radius: 999px; margin: 0 18px; background: linear-gradient(180deg, #FFB38A, #88DFC3); }
@@ -129,6 +140,11 @@
 <body class="antialiased">
   <canvas id="confetti-canvas"></canvas>
 
+  <!-- 완전 하얀 배경 스토리 오버레이 -->
+  <div id="white-story-overlay" class="white-story-overlay">
+    <p id="white-story-text" class="story-line"></p>
+  </div>
+
   <!-- 문 개폐 -->
   <div id="door-overlay" class="door-overlay">
     <div class="door-panel door-left"><div class="door-knob"></div></div>
@@ -139,7 +155,6 @@
   <div id="roulette-overlay" class="fade-overlay">
     <div class="slide-stage">
       <div id="slide-track" class="slide-track">
-        <!-- 패널 1: R1, R2, R3 + 장식용 자동 레버 -->
         <div class="slide-panel">
           <div class="glass-card rounded-3xl p-6">
             <div class="text-center mb-4">
@@ -160,7 +175,6 @@
           </div>
         </div>
 
-        <!-- 패널 2: 글자수 룰렛 -> 벽 메모장(6초) -->
         <div class="slide-panel">
           <div class="glass-card rounded-3xl p-6 text-center">
             <div id="count-spin-box">
@@ -178,7 +192,7 @@
                 <p id="memo-r123" class="text-base font-extrabold text-slate-900 mb-1">-</p>
                 <p id="memo-count" class="text-sm font-bold text-[#35846B]">-</p>
               </div>
-              <p class="text-xs text-white/90 font-semibold mt-4">메모 확인 후 대화방으로 이동합니다...</p>
+              <p class="text-xs text-white/90 font-semibold mt-4">메모를 확인하는 중...</p>
             </div>
           </div>
         </div>
@@ -189,28 +203,21 @@
   <!-- 전원 달성 버저 모달 (카운트다운 없음) -->
   <div id="buzzer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-sm p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-7 text-center">
-      <div class="inline-flex rounded-full bg-[#EBFBF5] border border-[#C5F0E1] px-3 py-1 text-[11px] font-bold text-[#35846B] mb-3">
-        전원 목표 달성!
-      </div>
+      <div class="inline-flex rounded-full bg-[#EBFBF5] border border-[#C5F0E1] px-3 py-1 text-[11px] font-bold text-[#35846B] mb-3">전원 목표 달성!</div>
       <h3 class="text-2xl font-extrabold text-slate-900 mb-2">탈출 하시겠습니까?</h3>
       <p class="text-xs text-slate-500 mb-6">서로 재밌었다고 인사한 뒤 버저를 눌러 탈출하세요.</p>
       <div class="space-y-2.5">
-        <button id="btn-confirm-buzzer" type="button" class="btn-pastel-grad w-full rounded-2xl py-3.5 text-base font-extrabold">
-          탈출 버저 누르기
-        </button>
-        <button id="btn-talk-more" type="button" class="w-full rounded-2xl border border-slate-200 bg-white py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">
-          이야기를 더 하고 싶어요
-        </button>
+        <button id="btn-confirm-buzzer" type="button" class="btn-pastel-grad w-full rounded-2xl py-3.5 text-base font-extrabold">탈출 버저 누르기</button>
+        <button id="btn-talk-more" type="button" class="w-full rounded-2xl border border-slate-200 bg-white py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">이야기를 더 하고 싶어요</button>
       </div>
     </div>
   </div>
 
-  <!-- 탈출 성공 / 복사 잠금 화면 (메인으로 돌아가기 버튼으로만 해제) -->
+  <!-- 탈출 성공 / 복사 잠금 화면 -->
   <div id="escape-complete-screen" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-md p-4">
     <div class="glass-card w-full max-w-xl rounded-3xl p-7 text-center">
       <h2 id="complete-title" class="text-3xl font-extrabold text-slate-900 mb-2">탈출 성공</h2>
       <p id="complete-subtitle" class="text-xs text-slate-500 mb-5">닉네임과 시스템 메시지 없이 대화 내용을 복사할 수 있습니다.</p>
-
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 text-left">
         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
           <div class="flex items-center justify-between mb-2">
@@ -227,10 +234,7 @@
           <pre id="preview-others" class="text-xs text-slate-600 whitespace-pre-wrap max-h-40 overflow-y-auto chat-scroll"></pre>
         </div>
       </div>
-
-      <button id="btn-back-main" type="button" class="btn-pastel-grad w-full rounded-2xl py-3.5 text-sm font-extrabold">
-        메인으로 돌아가기
-      </button>
+      <button id="btn-back-main" type="button" class="btn-pastel-grad w-full rounded-2xl py-3.5 text-sm font-extrabold">메인으로 돌아가기</button>
     </div>
   </div>
 
@@ -241,10 +245,8 @@
       <h3 class="text-lg font-extrabold text-slate-900 mb-1"><span id="vote-target-name" class="text-rose-600">-</span>님을 추방할까요?</h3>
       <p class="text-xs text-slate-500 mb-4">추방 대상자를 제외한 인원만 투표할 수 있습니다.</p>
       <div class="flex justify-center gap-3 text-xs text-slate-600 mb-5">
-        <span>찬성 <strong id="vote-yes-count" class="text-rose-600">0</strong></span>
-        <span>·</span>
-        <span>반대 <strong id="vote-no-count">0</strong></span>
-        <span>·</span>
+        <span>찬성 <strong id="vote-yes-count" class="text-rose-600">0</strong></span><span>·</span>
+        <span>반대 <strong id="vote-no-count">0</strong></span><span>·</span>
         <span>과반수 <strong id="vote-need-count">1</strong>표</span>
       </div>
       <div id="vote-action-buttons" class="flex gap-2.5">
@@ -258,23 +260,20 @@
   <!-- 상단 헤더 -->
   <header class="w-full max-w-5xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5">
-      <span class="w-3 h-3 rounded-full bg-[#FFB38A]"></span>
-      <span class="w-3 h-3 rounded-full bg-[#88DFC3] -ml-1.5"></span>
-      <h1 class="text-lg font-extrabold text-slate-900">썰을 풀지 않으면 못 나가는 방</h1>
+      <span class="w-3 h-3 rounded-full bg-[#FFB38A]"></span><span class="w-3 h-3 rounded-full bg-[#88DFC3] -ml-1.5"></span>
+      <h1 class="text-lg font-extrabold text-slate-900">bkdk-white-room</h1>
       <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FFF1E8] text-[#C26B42] border border-[#FFD6BF]">썰못방</span>
     </div>
     <div class="flex items-center gap-2 text-xs text-slate-500">
       <button id="btn-sound-toggle" type="button" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-semibold text-slate-700">소리 ON</button>
       <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200">
-        <span id="online-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-        접속 <strong id="online-count" class="text-slate-800">0</strong>명
+        <span id="online-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>접속 <strong id="online-count" class="text-slate-800">0</strong>명
       </span>
       <span id="header-room-badge" class="hidden px-2.5 py-1 rounded-full bg-white border border-slate-200 font-mono text-[11px]"></span>
     </div>
   </header>
 
   <main class="w-full max-w-5xl mx-auto px-4 py-4 pb-10">
-    <!-- 로비 -->
     <section id="view-lobby" class="min-h-[72vh] flex items-center justify-center">
       <div class="glass-card w-full max-w-md rounded-3xl p-7">
         <div class="text-center mb-6">
@@ -295,13 +294,10 @@
             </div>
           </div>
         </div>
-        <button id="btn-start-match" type="button" disabled class="btn-pastel-grad w-full rounded-2xl py-3.5 text-sm font-extrabold">
-          혼자서는 시작할 수 없어요 (2명 이상 필요)
-        </button>
+        <button id="btn-start-match" type="button" disabled class="btn-pastel-grad w-full rounded-2xl py-3.5 text-sm font-extrabold">혼자서는 시작할 수 없어요 (2명 이상 필요)</button>
       </div>
     </section>
 
-    <!-- 대기 -->
     <section id="view-matching" class="hidden min-h-[72vh] flex items-center justify-center">
       <div class="glass-card w-full max-w-md rounded-3xl p-8 text-center">
         <div class="w-10 h-10 mx-auto mb-4 rounded-full border-4 border-[#FFB38A] border-t-transparent animate-spin"></div>
@@ -312,7 +308,6 @@
       </div>
     </section>
 
-    <!-- 본 방 -->
     <section id="view-room" class="hidden">
       <div class="glass-card rounded-3xl overflow-hidden flex flex-col h-[calc(100vh-110px)] min-h-[540px]">
         <div class="px-5 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
@@ -323,10 +318,7 @@
           </div>
           <div class="flex items-center gap-2">
             <span id="room-mode-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">-</span>
-            <button id="btn-emergency-or-exit" type="button" disabled
-              class="rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400">
-              비상탈출 (03:00)
-            </button>
+            <button id="btn-emergency-or-exit" type="button" disabled class="rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400">비상탈출 (03:00)</button>
           </div>
         </div>
         <div id="participants-bar" class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto"></div>
@@ -354,6 +346,7 @@
     const socket = io();
     const $ = (id) => document.getElementById(id);
     const EMERGENCY_COOLDOWN_MS = 180000;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
     let selectedCap = 2;
     let roomState = null;
@@ -362,7 +355,6 @@
     let audioCtx = null;
 
     let continuedAfterClear = false;
-    let lockedOnCompleteScreen = false;
     let myTexts = [];
     let otherTexts = [];
 
@@ -370,24 +362,15 @@
       if (!soundEnabled) return;
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
+        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.value = freq;
         gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + duration);
       } catch (_) {}
     }
-
-    function playFanfare() {
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-        setTimeout(() => playTone(f, 0.2, 'triangle', 0.08), idx * 90);
-      });
-    }
+    function playFanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.2, 'triangle', 0.08), i * 90)); }
 
     $('btn-sound-toggle').addEventListener('click', () => {
       soundEnabled = !soundEnabled;
@@ -396,8 +379,7 @@
     });
 
     function launchConfetti() {
-      const canvas = $('confetti-canvas');
-      const ctx = canvas.getContext('2d');
+      const canvas = $('confetti-canvas'); const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth; canvas.height = window.innerHeight;
       const colors = ['#FFB38A', '#88DFC3', '#FFD09B', '#A7F3D0', '#FDE68A'];
       const pieces = Array.from({ length: 90 }, () => ({
@@ -419,15 +401,36 @@
       requestAnimationFrame(step);
     }
 
-    function playDoorTransition(afterOpen) {
-      const overlay = $('door-overlay');
-      overlay.classList.remove('open'); overlay.classList.add('active');
-      playTone(260, 0.18, 'sine', 0.07);
+    async function showWhiteStoryLine(line, holdMs = 2200) {
+      const overlay = $('white-story-overlay');
+      const textEl = $('white-story-text');
+      textEl.classList.remove('visible');
+      textEl.textContent = line;
+      overlay.classList.add('active');
+      await wait(140);
+      textEl.classList.add('visible');
+      await wait(holdMs);
+      textEl.classList.remove('visible');
+      await wait(850);
+    }
+
+    function hideWhiteStoryOverlay() {
+      $('white-story-overlay').classList.remove('active');
+    }
+
+    function playDoorCloseThenOpen(afterClosed) {
+      const door = $('door-overlay');
+      door.classList.remove('open');
+      door.classList.add('active');
+      playTone(230, 0.25, 'sine', 0.08);
       setTimeout(() => {
-        if (afterOpen) afterOpen();
-        overlay.classList.add('open');
-        setTimeout(() => overlay.classList.remove('active', 'open'), 800);
-      }, 280);
+        if (afterClosed) afterClosed();
+        setTimeout(() => {
+          door.classList.add('open');
+          playTone(520, 0.18, 'triangle', 0.06);
+          setTimeout(() => door.classList.remove('active', 'open'), 900);
+        }, 420);
+      }, 650);
     }
 
     function showView(id) {
@@ -488,14 +491,18 @@
       }
     });
 
-    // 페이드 인 -> R1, R2, R3 자동 레버 연출 -> 가로 슬라이드 -> 글자수 룰렛 -> 벽 메모장(6초) -> 본 방
-    socket.on('matchFound', (data) => {
+    // 1. 순백 인트로 -> 2. 룰렛/슬라이드/글자수/메모장 -> 3. 순백 아웃트로 -> 4. 문 닫히며 대화방
+    socket.on('matchFound', async (data) => {
       roomState = data;
       continuedAfterClear = false;
-      lockedOnCompleteScreen = false;
       myTexts = [];
       otherTexts = [];
 
+      // 1. 완전 하얀 배경 인트로
+      await showWhiteStoryLine('당신은 길을 걷다가 갑작스럽게 정신을 잃었습니다...', 2400);
+      await showWhiteStoryLine('그런 당신이 눈을 뜨자...', 2000);
+
+      // 2. 룰렛 페이드 인
       const overlay = $('roulette-overlay');
       const track = $('slide-track');
       const lever = $('deco-lever');
@@ -508,9 +515,8 @@
       $('r3-status').textContent = '주제 룰렛이 돌아가고 있어요...';
       overlay.classList.add('show');
 
-      // 장식용 레버 자동 당김 -> 복귀
-      setTimeout(() => { lever.classList.add('pulled'); playTone(320, 0.12, 'sawtooth', 0.05); }, 250);
-      setTimeout(() => lever.classList.remove('pulled'), 900);
+      setTimeout(() => { lever.classList.add('pulled'); playTone(320, 0.12, 'sawtooth', 0.05); }, 300);
+      setTimeout(() => lever.classList.remove('pulled'), 950);
 
       const d1 = ['프로 히어로', '십걸', '신십걸', '카미십걸', '동양풍', '서양풍', 'K패치'];
       const d2 = ['바쿠고가 미도리야에게', '미도리야가 바쿠고에게', '서로가 서로에게'];
@@ -527,78 +533,69 @@
         if (rcEl.classList.contains('spinning')) $('reel-count-text').textContent = dCount[Math.floor(Math.random() * dCount.length)];
       }, 75);
 
-      setTimeout(() => { r1El.classList.replace('spinning', 'locked'); $('reel-1-text').textContent = data.topic.r1; playTone(700, 0.12); }, 950);
-      setTimeout(() => { r2El.classList.replace('spinning', 'locked'); $('reel-2-text').textContent = data.topic.r2; playTone(780, 0.12); }, 1650);
-      setTimeout(() => {
-        r3El.classList.replace('spinning', 'locked');
-        $('reel-3-text').textContent = data.topic.r3;
-        $('r3-status').textContent = '주제 확정! 목표 글자수 추첨으로 넘어갑니다.';
-        playFanfare();
-      }, 2350);
+      await wait(950);
+      r1El.classList.replace('spinning', 'locked'); $('reel-1-text').textContent = data.topic.r1; playTone(700, 0.12);
+      await wait(700);
+      r2El.classList.replace('spinning', 'locked'); $('reel-2-text').textContent = data.topic.r2; playTone(780, 0.12);
+      await wait(700);
+      r3El.classList.replace('spinning', 'locked'); $('reel-3-text').textContent = data.topic.r3;
+      $('r3-status').textContent = '주제 확정! 글자수 룰렛으로 넘어갑니다.'; playFanfare();
 
       // 가로 슬라이드 -> 글자수 룰렛
-      setTimeout(() => { track.classList.add('to-count'); }, 3100);
-      setTimeout(() => {
-        clearInterval(rTimer);
-        rcEl.classList.replace('spinning', 'locked');
-        const modeLabel = data.targetMode === 'combined' ? '합산 ' : '개인 ';
-        $('reel-count-text').textContent = `${modeLabel}${data.targetChars.toLocaleString()}자`;
-        playFanfare();
-      }, 4550);
+      await wait(750);
+      track.classList.add('to-count');
+      await wait(1450);
+      clearInterval(rTimer);
+      rcEl.classList.replace('spinning', 'locked');
+      $('reel-count-text').textContent = `${data.targetMode === 'combined' ? '합산 ' : '개인 '}${data.targetChars.toLocaleString()}자`;
+      playFanfare();
 
-      // 벽 메모장 연출 (6초)
-      setTimeout(() => {
-        $('count-spin-box').classList.add('hidden');
-        $('memo-r123').textContent = `[${data.topic.r1}] ${data.topic.r2} · ${data.topic.r3}`;
-        $('memo-count').textContent = `목표: ${data.targetMode === 'combined' ? '합산 ' : '개인 '}${data.targetChars.toLocaleString()}자`;
-        $('wall-memo-box').classList.remove('hidden');
-      }, 5300);
+      // 벽 메모장 (6초)
+      await wait(800);
+      $('count-spin-box').classList.add('hidden');
+      $('memo-r123').textContent = `[${data.topic.r1}] ${data.topic.r2} · ${data.topic.r3}`;
+      $('memo-count').textContent = `목표: ${data.targetMode === 'combined' ? '합산 ' : '개인 '}${data.targetChars.toLocaleString()}자`;
+      $('wall-memo-box').classList.remove('hidden');
+      await wait(6000);
 
-      // 본 방 진입
-      setTimeout(() => {
-        overlay.classList.remove('show');
-        playDoorTransition(() => {
-          $('header-room-badge').textContent = data.roomCode;
-          $('header-room-badge').classList.remove('hidden');
-          $('room-topic-r1').textContent = data.topic.r1;
-          $('room-topic-r2').textContent = data.topic.r2;
-          $('room-topic-r3').textContent = data.topic.r3;
-          $('room-mode-badge').textContent = `${data.targetMode === 'combined' ? '합산' : '개인'} ${data.targetChars.toLocaleString()}자`;
-          $('chat-log').innerHTML = '';
-          appendSystemMessage(`방이 열렸습니다! [${data.topic.r1}] ${data.topic.r2} · ${data.topic.r3}`);
-          renderParticipants(data.participants);
-          updateProgress(data.participants);
-          setupEmergencyButton(data.capacity, data.enteredAt);
-          showView('view-room');
-        });
-      }, 11300);
+      // 룰렛 닫고 순백 아웃트로
+      overlay.classList.remove('show');
+      await wait(550);
+      await showWhiteStoryLine('당신은 이곳에서 탈출해야 합니다!', 2300);
+
+      // 문 닫히는 모션 -> 대화방 노출
+      playDoorCloseThenOpen(() => {
+        hideWhiteStoryOverlay();
+        $('header-room-badge').textContent = data.roomCode;
+        $('header-room-badge').classList.remove('hidden');
+        $('room-topic-r1').textContent = data.topic.r1;
+        $('room-topic-r2').textContent = data.topic.r2;
+        $('room-topic-r3').textContent = data.topic.r3;
+        $('room-mode-badge').textContent = `${data.targetMode === 'combined' ? '합산' : '개인'} ${data.targetChars.toLocaleString()}자`;
+        $('chat-log').innerHTML = '';
+        appendSystemMessage(`방이 열렸습니다! [${data.topic.r1}] ${data.topic.r2} · ${data.topic.r3}`);
+        renderParticipants(data.participants);
+        updateProgress(data.participants);
+        setupEmergencyButton(data.capacity, data.enteredAt);
+        showView('view-room');
+      });
     });
 
     function setupEmergencyButton(capacity, enteredAt) {
       const btn = $('btn-emergency-or-exit');
       clearInterval(emergencyTimer);
-      if (continuedAfterClear) {
-        btn.disabled = false;
-        btn.textContent = '나가기';
-        return;
-      }
-      if (capacity !== 2) {
-        btn.disabled = true;
-        btn.textContent = '3·4인 투표';
-        return;
-      }
+      if (continuedAfterClear) { btn.disabled = false; btn.textContent = '나가기'; return; }
+      if (capacity !== 2) { btn.disabled = true; btn.textContent = '3·4인 투표'; return; }
       const tick = () => {
         const leftMs = Math.max(0, EMERGENCY_COOLDOWN_MS - (Date.now() - enteredAt));
-        if (leftMs <= 0) {
-          btn.disabled = false; btn.textContent = '비상탈출'; clearInterval(emergencyTimer);
-        } else {
+        if (leftMs <= 0) { btn.disabled = false; btn.textContent = '비상탈출'; clearInterval(emergencyTimer); }
+        else {
           btn.disabled = true;
           const sec = Math.ceil(leftMs / 1000);
           btn.textContent = `비상탈출 (${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')})`;
         }
       };
-      tick();
-      emergencyTimer = setInterval(tick, 1000);
+      tick(); emergencyTimer = setInterval(tick, 1000);
     }
 
     $('btn-emergency-or-exit').addEventListener('click', () => {
@@ -609,72 +606,47 @@
       }
       socket.emit('emergencyExit');
     });
+    socket.on('emergencyApproved', () => openCompleteScreen('비상탈출', '복사한 뒤 메인으로 돌아가세요.', myTexts, otherTexts));
 
-    socket.on('emergencyApproved', () => {
-      openCompleteScreen('비상탈출', '복사한 뒤 메인으로 돌아가세요.', myTexts, otherTexts);
-    });
-
-    // 전원 달성 시 중앙 버저 모달
     socket.on('allClearedReady', () => {
       if (continuedAfterClear) return;
       playFanfare();
-      $('buzzer-modal').classList.remove('hidden');
-      $('buzzer-modal').classList.add('flex');
+      $('buzzer-modal').classList.remove('hidden'); $('buzzer-modal').classList.add('flex');
     });
-
     $('btn-confirm-buzzer').addEventListener('click', () => {
-      $('buzzer-modal').classList.add('hidden');
-      $('buzzer-modal').classList.remove('flex');
+      $('buzzer-modal').classList.add('hidden'); $('buzzer-modal').classList.remove('flex');
       socket.emit('pressEscapeBuzzer');
     });
-
     $('btn-talk-more').addEventListener('click', () => {
       continuedAfterClear = true;
-      $('buzzer-modal').classList.add('hidden');
-      $('buzzer-modal').classList.remove('flex');
+      $('buzzer-modal').classList.add('hidden'); $('buzzer-modal').classList.remove('flex');
       setupEmergencyButton(roomState?.capacity || 2, roomState?.enteredAt || Date.now());
       appendSystemMessage('더 이야기하기로 선택했습니다. 상단 버튼이 나가기로 변경되었습니다.');
     });
 
     socket.on('escapeConfirmedOpenDoor', () => {
-      playDoorTransition(() => {
-        playFanfare();
-        launchConfetti();
+      playDoorCloseThenOpen(() => {
+        playFanfare(); launchConfetti();
         openCompleteScreen('탈출 성공', '닉네임과 시스템 메시지 없이 대화 내용을 복사할 수 있습니다.', myTexts, otherTexts);
       });
     });
 
-    // 2인 방 또는 3~4인 방에서 혼자 남았을 때 복사 화면 강제 전환
     socket.on('peerLeftForceCopy', ({ reason, myTexts: srvMine, otherTexts: srvOthers }) => {
       openCompleteScreen(reason || '상대방이 나갔습니다!', '대화 내용을 복사한 뒤 메인으로 돌아가세요.', srvMine || myTexts, srvOthers || otherTexts);
     });
 
     function openCompleteScreen(title, subtitle, mine, others) {
-      lockedOnCompleteScreen = true;
       clearInterval(emergencyTimer);
-      $('complete-title').textContent = title;
-      $('complete-subtitle').textContent = subtitle;
+      $('complete-title').textContent = title; $('complete-subtitle').textContent = subtitle;
       $('preview-mine').textContent = (mine || []).join('\n\n');
       $('preview-others').textContent = (others || []).join('\n\n');
-      $('escape-complete-screen').classList.remove('hidden');
-      $('escape-complete-screen').classList.add('flex');
+      $('escape-complete-screen').classList.remove('hidden'); $('escape-complete-screen').classList.add('flex');
     }
-
-    $('btn-copy-mine').addEventListener('click', async () => {
-      await navigator.clipboard.writeText($('preview-mine').textContent || '');
-      alert('내가 적은 글을 복사했습니다.');
-    });
-    $('btn-copy-others').addEventListener('click', async () => {
-      await navigator.clipboard.writeText($('preview-others').textContent || '');
-      alert('상대방이 말한 글을 복사했습니다.');
-    });
-
+    $('btn-copy-mine').addEventListener('click', async () => { await navigator.clipboard.writeText($('preview-mine').textContent || ''); alert('내가 적은 글을 복사했습니다.'); });
+    $('btn-copy-others').addEventListener('click', async () => { await navigator.clipboard.writeText($('preview-others').textContent || ''); alert('상대방이 말한 글을 복사했습니다.'); });
     $('btn-back-main').addEventListener('click', () => {
-      lockedOnCompleteScreen = false;
-      roomState = null;
-      $('header-room-badge').classList.add('hidden');
-      $('escape-complete-screen').classList.add('hidden');
-      $('escape-complete-screen').classList.remove('flex');
+      roomState = null; $('header-room-badge').classList.add('hidden');
+      $('escape-complete-screen').classList.add('hidden'); $('escape-complete-screen').classList.remove('flex');
       showView('view-lobby');
     });
 
@@ -698,7 +670,6 @@
         bar.appendChild(chip);
       });
     }
-
     socket.on('participantsUpdate', ({ participants }) => { renderParticipants(participants); updateProgress(participants); });
 
     function appendSystemMessage(text) {
@@ -708,7 +679,6 @@
       div.innerHTML = `<div class="rounded-full bg-slate-100 px-3.5 py-1 text-[11px] font-semibold text-slate-500">${escapeHtml(text)}</div>`;
       log.appendChild(div); log.scrollTop = log.scrollHeight;
     }
-
     socket.on('systemMessage', ({ text }) => appendSystemMessage(text));
     socket.on('chatMessage', ({ senderId, sender, text }) => {
       const isMe = senderId === socket.id;
@@ -717,24 +687,16 @@
       const log = $('chat-log');
       const div = document.createElement('div');
       div.className = isMe ? 'flex flex-col items-end' : 'flex flex-col items-start';
-      div.innerHTML = `
-        <span class="text-[11px] font-bold text-slate-400 mb-0.5">${escapeHtml(sender)}</span>
-        <div class="max-w-[82%] rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap ${isMe ? 'bg-[#FFF1E8] border border-[#FFD6BF]' : 'bg-white border border-slate-200'}">${escapeHtml(text)}</div>
-      `;
+      div.innerHTML = `<span class="text-[11px] font-bold text-slate-400 mb-0.5">${escapeHtml(sender)}</span><div class="max-w-[82%] rounded-2xl px-4 py-2 text-sm whitespace-pre-wrap ${isMe ? 'bg-[#FFF1E8] border border-[#FFD6BF]' : 'bg-white border border-slate-200'}">${escapeHtml(text)}</div>`;
       log.appendChild(div); log.scrollTop = log.scrollHeight;
     });
 
     function sendMsg() {
-      const text = $('chat-input').value.trim();
-      if (!text) return;
-      playTone(760, 0.05, 'sine', 0.04);
-      socket.emit('chatMessage', { text });
-      $('chat-input').value = '';
+      const text = $('chat-input').value.trim(); if (!text) return;
+      playTone(760, 0.05, 'sine', 0.04); socket.emit('chatMessage', { text }); $('chat-input').value = '';
     }
     $('btn-send').addEventListener('click', sendMsg);
-    $('chat-input').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
-    });
+    $('chat-input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); } });
 
     function updateProgress(list) {
       if (!roomState) return;
@@ -749,16 +711,13 @@
       const isTarget = vote.targetId === socket.id;
       $('vote-target-name').textContent = vote.targetName;
       $('vote-yes-count').textContent = yesCount; $('vote-no-count').textContent = noCount; $('vote-need-count').textContent = needed;
-      $('vote-action-buttons').classList.toggle('hidden', isTarget);
-      $('vote-disabled-notice').classList.toggle('hidden', !isTarget);
+      $('vote-action-buttons').classList.toggle('hidden', isTarget); $('vote-disabled-notice').classList.toggle('hidden', !isTarget);
       $('vote-modal').classList.remove('hidden'); $('vote-modal').classList.add('flex');
     });
     $('btn-vote-yes').addEventListener('click', () => socket.emit('castVote', { choice: 'yes' }));
     $('btn-vote-no').addEventListener('click', () => socket.emit('castVote', { choice: 'no' }));
     socket.on('voteClosed', () => { $('vote-modal').classList.add('hidden'); $('vote-modal').classList.remove('flex'); });
-    socket.on('kicked', ({ reason }) => {
-      openCompleteScreen(reason || '방에서 추방되었습니다.', '대화 내용을 복사한 뒤 메인으로 돌아가세요.', myTexts, otherTexts);
-    });
+    socket.on('kicked', ({ reason }) => openCompleteScreen(reason || '방에서 추방되었습니다.', '대화 내용을 복사한 뒤 메인으로 돌아가세요.', myTexts, otherTexts));
   </script>
 </body>
 </html>
