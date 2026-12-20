@@ -33,10 +33,11 @@
       border: 1px solid rgba(15, 23, 42, 0.08);
       box-shadow: 0 20px 50px -24px rgba(15, 23, 42, 0.14);
     }
-    /* 요청한 파스텔 주황 -> 초록 그라데이션 버튼 */
+    /* 파스텔 주황 -> 초록 그라데이션 버튼 */
     .btn-pastel-grad {
       background: linear-gradient(135deg, #FFB38A 0%, #FFD09B 50%, #88DFC3 100%);
-      color: #0F172A;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
       box-shadow: 0 10px 24px -10px rgba(136, 223, 195, 0.85);
       transition: transform 0.15s ease, filter 0.2s ease, opacity 0.2s ease;
     }
@@ -50,6 +51,7 @@
     .btn-pastel-grad:disabled {
       background: #e2e8f0;
       color: #94a3b8;
+      text-shadow: none;
       box-shadow: none;
       cursor: not-allowed;
     }
@@ -62,7 +64,6 @@
     .door-panel {
       width: 50%; height: 100%;
       background: linear-gradient(180deg, #fff7f2 0%, #f3fbf8 100%);
-      border-color: rgba(15, 23, 42, 0.1);
       transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex; align-items: center;
     }
@@ -74,18 +75,60 @@
       width: 12px; height: 54px; border-radius: 999px; margin: 0 18px;
       background: linear-gradient(180deg, #FFB38A, #88DFC3);
     }
-    /* 3단 룰렛 슬롯 */
+    /* 룰렛 슬롯 */
     .reel-box {
       border-radius: 1.25rem;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      padding: 1rem 0.75rem;
-      min-height: 92px;
+      padding: 0.9rem 0.65rem;
+      min-height: 88px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
     }
     .reel-box.spinning { border-color: #FFB38A; background: #FFF8F3; }
     .reel-box.locked { border-color: #88DFC3; background: #EEFCF7; transform: scale(1.02); }
+    /* 슬롯 레버 */
+    .lever-track {
+      position: relative;
+      width: 24px;
+      height: 132px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #e2e8f0, #cbd5e1);
+      border: 2px solid #94a3b8;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .lever-arm {
+      width: 8px;
+      height: 92px;
+      border-radius: 999px;
+      background: #64748b;
+      transform-origin: top center;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .lever-knob {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #ffd4bc, #ff8f66);
+      border: 2px solid #ffffff;
+      box-shadow: 0 6px 14px rgba(255, 143, 102, 0.45);
+    }
+    .lever-track.pulled .lever-arm {
+      transform: scaleY(0.45) translateY(62px);
+    }
+    .lever-track.pulled .lever-knob {
+      top: 98px;
+      background: radial-gradient(circle at 30% 30%, #bbf7e4, #48c9a3);
+    }
     .chat-scroll::-webkit-scrollbar { width: 6px; }
     .chat-scroll::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.14); border-radius: 999px; }
     #confetti-canvas { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
@@ -100,28 +143,45 @@
     <div class="door-panel door-right"><div class="door-knob"></div></div>
   </div>
 
-  <!-- 3단 룰렛 연출 모달 -->
-  <div id="roulette-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
-    <div class="glass-card w-full max-w-xl rounded-3xl p-6 text-center">
-      <div class="inline-flex rounded-full bg-[#FFF1E8] border border-[#FFD6BF] px-3 py-1 text-[11px] font-bold text-[#C26B42] mb-2">
-        매칭 성사 · 주제 추첨 중
+  <!-- 4단 룰렛(주제 3단 + 목표 글자수) + 레버 모달 -->
+  <div id="roulette-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-2xl rounded-3xl p-6">
+      <div class="text-center mb-4">
+        <div class="inline-flex rounded-full bg-[#FFF1E8] border border-[#FFD6BF] px-3 py-1 text-[11px] font-bold text-[#C26B42] mb-2">
+          매칭 성사 · 룰렛 추첨
+        </div>
+        <h3 id="roulette-status" class="text-xl font-extrabold text-slate-900">레버를 당겨 룰렛을 멈춰주세요!</h3>
+        <p id="roulette-confirm-timer" class="text-xs font-semibold text-slate-500 mt-1">레버를 당기면 순차적으로 확정되고 방 문이 열립니다.</p>
       </div>
-      <h3 id="roulette-status" class="text-xl font-extrabold text-slate-900 mb-4">룰렛이 돌아가고 있어요...</h3>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-        <div id="reel-1" class="reel-box">
-          <span class="text-[10px] font-bold text-slate-400 mb-1">세계관 / 배경</span>
-          <span id="reel-1-text" class="text-sm font-extrabold text-slate-800">-</span>
+
+      <div class="flex items-center gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1">
+          <div id="reel-1" class="reel-box spinning">
+            <span class="text-[10px] font-bold text-slate-400 mb-1">세계관 / 배경</span>
+            <span id="reel-1-text" class="text-sm font-extrabold text-slate-800 text-center">-</span>
+          </div>
+          <div id="reel-2" class="reel-box spinning">
+            <span class="text-[10px] font-bold text-slate-400 mb-1">관계 / 상황</span>
+            <span id="reel-2-text" class="text-sm font-extrabold text-slate-800 text-center">-</span>
+          </div>
+          <div id="reel-3" class="reel-box spinning">
+            <span class="text-[10px] font-bold text-slate-400 mb-1">행동 / 키워드</span>
+            <span id="reel-3-text" class="text-sm font-extrabold text-slate-800 text-center">-</span>
+          </div>
+          <div id="reel-4" class="reel-box spinning">
+            <span class="text-[10px] font-bold text-slate-400 mb-1">목표 글자수</span>
+            <span id="reel-4-text" class="text-sm font-extrabold text-[#35846B] text-center">-</span>
+          </div>
         </div>
-        <div id="reel-2" class="reel-box">
-          <span class="text-[10px] font-bold text-slate-400 mb-1">관계 / 상황</span>
-          <span id="reel-2-text" class="text-sm font-extrabold text-slate-800">-</span>
-        </div>
-        <div id="reel-3" class="reel-box">
-          <span class="text-[10px] font-bold text-slate-400 mb-1">행동 / 키워드</span>
-          <span id="reel-3-text" class="text-sm font-extrabold text-slate-800">-</span>
+
+        <div class="flex flex-col items-center gap-1.5 shrink-0">
+          <div id="roulette-lever" class="lever-track" title="레버 당기기">
+            <div class="lever-arm"></div>
+            <div class="lever-knob"></div>
+          </div>
+          <span class="text-[10px] font-bold text-slate-500">PULL</span>
         </div>
       </div>
-      <p id="roulette-confirm-timer" class="text-xs font-semibold text-slate-500">잠시 후 방 문이 열립니다.</p>
     </div>
   </div>
 
@@ -225,7 +285,6 @@
               class="hidden rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400">
               비상탈출 (03:00)
             </button>
-            <button id="btn-leave-room" type="button" class="text-xs font-semibold text-slate-400 hover:text-slate-600">나가기</button>
           </div>
         </div>
         <div id="participants-bar" class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto"></div>
@@ -262,7 +321,10 @@
     let soundEnabled = true;
     let audioCtx = null;
 
-    // Web Audio 효과음
+    let rouletteSpinTimer = null;
+    let rouletteAutoTimer = null;
+    let leverPulled = false;
+
     function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.06) {
       if (!soundEnabled) return;
       try {
@@ -292,7 +354,6 @@
       if (soundEnabled) playTone(660, 0.1);
     });
 
-    // 폭죽 연출
     function launchConfetti() {
       const canvas = $('confetti-canvas');
       const ctx = canvas.getContext('2d');
@@ -327,7 +388,6 @@
       requestAnimationFrame(step);
     }
 
-    // 문 개폐 연출
     function playDoorTransition(afterOpen) {
       const overlay = $('door-overlay');
       overlay.classList.remove('open');
@@ -356,7 +416,7 @@
       if (count >= 2) {
         $('online-dot').className = 'w-2 h-2 rounded-full bg-[#88DFC3]';
         btn.disabled = false;
-        btn.textContent = `랜덤 방 매칭 시작 (접속 ${count}명)`;
+        btn.textContent = `랜덤방 매칭 시작 (접속 ${count}명)`;
       } else {
         $('online-dot').className = 'w-2 h-2 rounded-full bg-amber-400';
         btn.disabled = true;
@@ -403,70 +463,103 @@
       }
     });
 
-    // 매칭 성사 -> 3단 룰렛 연출 후 문 열며 입장
+    function enterRoomFromMatch(data) {
+      playDoorTransition(() => {
+        $('header-room-badge').textContent = data.roomCode;
+        $('header-room-badge').classList.remove('hidden');
+        $('room-topic-r1').textContent = data.topic.r1;
+        $('room-topic-r2').textContent = data.topic.r2;
+        $('room-topic-r3').textContent = data.topic.r3;
+        $('room-mode-badge').textContent = data.targetMode === 'combined'
+          ? `합산 ${data.targetChars.toLocaleString()}자`
+          : `개인 ${data.targetChars.toLocaleString()}자`;
+        $('chat-log').innerHTML = '';
+        appendSystemMessage(`방이 열렸습니다! [${data.topic.r1}] ${data.topic.r2} · ${data.topic.r3} (${data.targetMode === 'combined' ? '합산' : '개인'} ${data.targetChars.toLocaleString()}자)`);
+        renderParticipants(data.participants);
+        updateProgress(data.participants);
+        setupEmergencyButton(data.capacity, data.enteredAt);
+        showView('view-room');
+      });
+    }
+
+    function pullRouletteLever() {
+      if (!roomState || leverPulled) return;
+      leverPulled = true;
+      clearTimeout(rouletteAutoTimer);
+
+      const lever = $('roulette-lever');
+      lever.classList.add('pulled');
+      playTone(300, 0.14, 'sawtooth', 0.06);
+      $('roulette-status').textContent = '룰렛이 멈추는 중...';
+
+      const r1El = $('reel-1'), r2El = $('reel-2'), r3El = $('reel-3'), r4El = $('reel-4');
+      const countPrefix = roomState.targetMode === 'combined' ? '합산 ' : '개인 ';
+
+      setTimeout(() => {
+        r1El.className = 'reel-box locked';
+        $('reel-1-text').textContent = roomState.topic.r1;
+        playTone(720, 0.12, 'triangle', 0.07);
+      }, 450);
+
+      setTimeout(() => {
+        r2El.className = 'reel-box locked';
+        $('reel-2-text').textContent = roomState.topic.r2;
+        playTone(800, 0.12, 'triangle', 0.07);
+      }, 950);
+
+      setTimeout(() => {
+        r3El.className = 'reel-box locked';
+        $('reel-3-text').textContent = roomState.topic.r3;
+        playTone(880, 0.12, 'triangle', 0.07);
+      }, 1450);
+
+      setTimeout(() => {
+        clearInterval(rouletteSpinTimer);
+        r4El.className = 'reel-box locked';
+        $('reel-4-text').textContent = `${countPrefix}${roomState.targetChars.toLocaleString()}자`;
+        $('roulette-status').textContent = '주제 & 글자수 확정! 방 문이 열립니다.';
+        playFanfare();
+      }, 1950);
+
+      setTimeout(() => {
+        lever.classList.remove('pulled');
+        $('roulette-modal').classList.add('hidden');
+        $('roulette-modal').classList.remove('flex');
+        enterRoomFromMatch(roomState);
+      }, 2950);
+    }
+
+    $('roulette-lever').addEventListener('click', pullRouletteLever);
+
     socket.on('matchFound', (data) => {
       roomState = data;
-      playFanfare();
+      leverPulled = false;
+      clearInterval(rouletteSpinTimer);
+      clearTimeout(rouletteAutoTimer);
 
-      const modal = $('roulette-modal');
-      const r1El = $('reel-1'), r2El = $('reel-2'), r3El = $('reel-3');
-      [r1El, r2El, r3El].forEach(el => el.className = 'reel-box spinning');
-      $('roulette-status').textContent = '룰렛이 돌아가고 있어요...';
-      $('roulette-confirm-timer').textContent = '서버에서 뽑은 주제가 순차적으로 확정됩니다.';
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      $('roulette-lever').classList.remove('pulled');
+      const r1El = $('reel-1'), r2El = $('reel-2'), r3El = $('reel-3'), r4El = $('reel-4');
+      [r1El, r2El, r3El, r4El].forEach(el => el.className = 'reel-box spinning');
+      $('roulette-status').textContent = '레버를 당겨 룰렛을 멈춰주세요!';
+      $('roulette-confirm-timer').textContent = '5초 안에 안 당기면 자동으로 멈춥니다.';
+      $('roulette-modal').classList.remove('hidden');
+      $('roulette-modal').classList.add('flex');
+      playFanfare();
 
       const dummy1 = ['프로 히어로', '오피스 직장인', '비 오는 골목', '동거', '마법학교'];
       const dummy2 = ['바쿠고가 미도리야에게', '미도리야가 바쿠고에게', '서로가 서로에게'];
       const dummy3 = ['고백하기', '손 잡기', '겉옷 덮어주기', '귓속말하기', '재회하기'];
+      const dummy4 = ['100자', '300자', '500자', '1,000자', '3,000자', '합산 5,000자', '합산 10,000자'];
 
-      const spinTimer = setInterval(() => {
+      rouletteSpinTimer = setInterval(() => {
         playTone(380 + Math.random() * 140, 0.03, 'square', 0.02);
         if (r1El.classList.contains('spinning')) $('reel-1-text').textContent = dummy1[Math.floor(Math.random() * dummy1.length)];
         if (r2El.classList.contains('spinning')) $('reel-2-text').textContent = dummy2[Math.floor(Math.random() * dummy2.length)];
         if (r3El.classList.contains('spinning')) $('reel-3-text').textContent = dummy3[Math.floor(Math.random() * dummy3.length)];
+        if (r4El.classList.contains('spinning')) $('reel-4-text').textContent = dummy4[Math.floor(Math.random() * dummy4.length)];
       }, 75);
 
-      setTimeout(() => {
-        r1El.className = 'reel-box locked';
-        $('reel-1-text').textContent = data.topic.r1;
-        playTone(720, 0.12, 'triangle', 0.07);
-      }, 850);
-
-      setTimeout(() => {
-        r2El.className = 'reel-box locked';
-        $('reel-2-text').textContent = data.topic.r2;
-        playTone(820, 0.12, 'triangle', 0.07);
-      }, 1500);
-
-      setTimeout(() => {
-        clearInterval(spinTimer);
-        r3El.className = 'reel-box locked';
-        $('reel-3-text').textContent = data.topic.r3;
-        $('roulette-status').textContent = '주제 확정! 곧 방 문이 열립니다.';
-        playFanfare();
-      }, 2150);
-
-      setTimeout(() => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        playDoorTransition(() => {
-          $('header-room-badge').textContent = data.roomCode;
-          $('header-room-badge').classList.remove('hidden');
-          $('room-topic-r1').textContent = data.topic.r1;
-          $('room-topic-r2').textContent = data.topic.r2;
-          $('room-topic-r3').textContent = data.topic.r3;
-          $('room-mode-badge').textContent = data.targetMode === 'combined'
-            ? `합산 ${data.targetChars.toLocaleString()}자`
-            : `개인 ${data.targetChars.toLocaleString()}자`;
-          $('chat-log').innerHTML = '';
-          appendSystemMessage(`방이 열렸습니다! [${data.topic.r1}] ${data.topic.r2} · ${data.topic.r3}`);
-          renderParticipants(data.participants);
-          updateProgress(data.participants);
-          setupEmergencyButton(data.capacity, data.enteredAt);
-          showView('view-room');
-        });
-      }, 3300);
+      rouletteAutoTimer = setTimeout(pullRouletteLever, 5000);
     });
 
     function setupEmergencyButton(capacity, enteredAt) {
@@ -490,10 +583,11 @@
 
     $('btn-emergency-exit').addEventListener('click', () => socket.emit('emergencyExit'));
     socket.on('emergencyApproved', () => { alert('비상탈출 버튼으로 방에서 나왔습니다.'); exitToLobby(); });
-    $('btn-leave-room').addEventListener('click', () => { socket.emit('leaveRoom'); exitToLobby(); });
 
     function exitToLobby() {
       clearInterval(emergencyTimer);
+      clearInterval(rouletteSpinTimer);
+      clearTimeout(rouletteAutoTimer);
       roomState = null;
       $('header-room-badge').classList.add('hidden');
       $('vote-modal').classList.add('hidden'); $('vote-modal').classList.remove('flex');
