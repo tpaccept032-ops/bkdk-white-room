@@ -179,7 +179,7 @@
       transform: translateX(-50%) scaleY(3.2) translateY(18px);
     }
 
-    /* 가로 슬라이드 전환 (주제 룰렛 -> 글자 수 룰렛) */
+    /* 가로 슬라이드 전환 */
     .slide-viewport {
       overflow: hidden;
       width: 100%;
@@ -326,6 +326,39 @@
     </div>
   </div>
 
+  <!-- 3·4인 추방 투표 모달 -->
+  <div id="vote-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/25 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-6 text-center">
+      <div class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-[11px] font-bold text-rose-600 mb-3">
+        추방 투표 진행 중
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-1">
+        <span id="vote-target-name" class="text-rose-600">-</span>님을 추방할까요?
+      </h3>
+      <p class="text-xs text-slate-500 mb-5">
+        추방 대상자를 제외한 나머지 인원만 투표에 참여할 수 있습니다.
+      </p>
+      <div class="flex items-center justify-center gap-3 text-xs text-slate-600 mb-5">
+        <span>찬성 <strong id="vote-yes-count" class="text-rose-600">0</strong></span>
+        <span>·</span>
+        <span>반대 <strong id="vote-no-count" class="text-slate-700">0</strong></span>
+        <span>·</span>
+        <span>필요 과반수 <strong id="vote-need-count" class="text-slate-900">1</strong>표</span>
+      </div>
+      <div id="vote-action-buttons" class="flex gap-2.5">
+        <button id="btn-vote-no" type="button" class="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+          반대
+        </button>
+        <button id="btn-vote-yes" type="button" class="flex-1 rounded-xl bg-rose-500 py-2.5 text-sm font-bold text-white hover:bg-rose-600">
+          찬성 (추방)
+        </button>
+      </div>
+      <p id="vote-disabled-notice" class="hidden text-xs font-semibold text-slate-400 mt-3">
+        추방 대상자 본인은 투표할 수 없습니다.
+      </p>
+    </div>
+  </div>
+
   <!-- 재접속 복구 모달 -->
   <div id="recover-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/25 backdrop-blur-sm p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-6 text-center">
@@ -346,13 +379,13 @@
     </div>
   </div>
 
-  <!-- 탈출 성공 모달 -->
+  <!-- 탈출 성공 / 비상탈출 모달 -->
   <div id="escape-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/25 backdrop-blur-sm p-4">
     <div class="glass-card w-full max-w-md rounded-3xl p-7 text-center">
-      <div class="inline-flex items-center gap-1.5 rounded-full bg-[#EBFBF5] border border-[#C5F0E1] px-3 py-1 text-xs font-bold text-[#35846B] mb-3">
+      <div id="esc-badge" class="inline-flex items-center gap-1.5 rounded-full bg-[#EBFBF5] border border-[#C5F0E1] px-3 py-1 text-xs font-bold text-[#35846B] mb-3">
         ESCAPE COMPLETE
       </div>
-      <h3 class="text-2xl font-extrabold text-slate-900 mb-1.5">탈출 성공!</h3>
+      <h3 id="esc-title" class="text-2xl font-extrabold text-slate-900 mb-1.5">탈출 성공!</h3>
       <p id="esc-summary" class="text-xs text-slate-500 mb-5 leading-relaxed"></p>
       <div class="flex flex-col gap-2.5">
         <button id="btn-copy-story" type="button" class="w-full rounded-xl bg-[#88DFC3] py-3 text-sm font-extrabold text-slate-900 hover:opacity-90">
@@ -366,7 +399,7 @@
   </div>
 
   <!-- 상단 헤더 -->
-  <header class="w-full max-w-5xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between">
+  <header class="w-full max-w-5xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5">
       <span class="w-3 h-3 rounded-full bg-[#FFB38A]"></span>
       <span class="w-3 h-3 rounded-full bg-[#88DFC3] -ml-1.5"></span>
@@ -374,6 +407,10 @@
       <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FFF1E8] text-[#C26B42] border border-[#FFD6BF]">캇데쿠</span>
     </div>
     <div class="flex items-center gap-2 text-xs text-slate-500">
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200/80">
+        <span id="online-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        현재 접속 <strong id="online-count" class="text-slate-800">1</strong>명
+      </span>
       <span id="header-room-badge" class="hidden px-2.5 py-1 rounded-full bg-white border border-slate-200/80 font-mono text-[11px] text-slate-700"></span>
     </div>
   </header>
@@ -383,17 +420,17 @@
     <!-- 1. 로비 화면 -->
     <section id="view-lobby" class="min-h-[72vh] flex items-center justify-center">
       <div class="glass-card w-full max-w-md rounded-3xl p-7 sm:p-8">
-        <div class="text-center mb-7">
+        <div class="text-center mb-6">
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-500 mb-3">
             WHITE ROOM · BKDK
           </div>
           <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mb-2">
             썰을 풀지 않으면<br/>못 나가는 방
           </h2>
-          <p class="text-xs text-slate-500">랜덤 3단 주제와 글자 수 룰렛을 거쳐 탈출하세요.</p>
+          <p class="text-xs text-slate-500">최소 2명 이상 접속해야 랜덤 방을 시작할 수 있습니다.</p>
         </div>
 
-        <div class="space-y-4 mb-6">
+        <div class="space-y-4 mb-5">
           <div>
             <label for="nickname-input" class="block text-xs font-bold text-slate-600 mb-1.5">닉네임</label>
             <div class="flex gap-2">
@@ -416,10 +453,14 @@
           </div>
         </div>
 
-        <button id="btn-start-match" type="button"
-          class="w-full rounded-2xl bg-[#FFB38A] py-3.5 text-sm font-extrabold text-white shadow-lg shadow-[#FFB38A]/35 hover:brightness-95 active:scale-[0.99] transition">
-          랜덤 방 입장 &amp; 매칭 시작
+        <button id="btn-start-match" type="button" disabled
+          class="w-full rounded-2xl bg-[#FFB38A] py-3.5 text-sm font-extrabold text-white shadow-lg shadow-[#FFB38A]/35 hover:brightness-95 active:scale-[0.99] transition disabled:bg-slate-300 disabled:shadow-none disabled:cursor-not-allowed">
+          혼자서는 시작할 수 없어요 (2명 이상 필요)
         </button>
+
+        <p id="lobby-online-hint" class="mt-3 text-center text-[11px] font-medium text-slate-500 leading-relaxed">
+          같은 사이트에 다른 사람이 접속하면 자동으로 인원이 늘어나며 버튼이 활성화됩니다.
+        </p>
 
         <div class="mt-4 flex items-center justify-center gap-3 text-[11px] text-slate-400">
           <span>주제 <strong id="cnt-r1" class="text-slate-600">0</strong></span>
@@ -437,13 +478,13 @@
         <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#FFF1E8] mb-4">
           <div class="w-6 h-6 rounded-full border-2 border-[#FFB38A] border-t-transparent animate-spin"></div>
         </div>
-        <h2 class="text-xl font-extrabold text-slate-900 mb-1">새하얀 방으로 이동 중...</h2>
-        <p id="match-status-text" class="text-xs text-slate-500 mb-6">방 세팅을 준비하고 있습니다.</p>
+        <h2 class="text-xl font-extrabold text-slate-900 mb-1">참가자 매칭 중...</h2>
+        <p id="match-status-text" class="text-xs text-slate-500 mb-6">다른 접속자를 기다리고 있습니다.</p>
 
         <div id="match-slots" class="grid grid-cols-2 gap-2.5 mb-6"></div>
 
         <button id="btn-cancel-match" type="button" class="text-xs font-semibold text-slate-400 hover:text-slate-600">
-          취소
+          매칭 취소
         </button>
       </div>
     </section>
@@ -542,7 +583,7 @@
       </div>
     </section>
 
-    <!-- 4. 본 방 (채팅 & 탈출 버저) -->
+    <!-- 4. 본 방 (채팅 & 추방 투표 / 2인 비상탈출 & 탈출 버저) -->
     <section id="view-room" class="hidden">
       <div class="glass-card rounded-3xl overflow-hidden flex flex-col h-[calc(100vh-110px)] min-h-[560px]">
         <!-- 방 상단 정보 -->
@@ -552,15 +593,20 @@
             <span id="room-topic-r2" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">-</span>
             <span id="room-topic-r3" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#EBFBF5] text-[#35846B] border border-[#C5F0E1]">-</span>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span id="room-mode-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">개인 달성</span>
+            <!-- 2인 방 전용 비상탈출 버튼 (입장 후 3분 뒤 활성화) -->
+            <button id="btn-emergency-exit" type="button" disabled
+              class="hidden rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-[11px] font-bold text-rose-600 transition disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed">
+              비상탈출 (03:00)
+            </button>
             <button id="btn-leave-room" type="button" class="text-xs font-semibold text-slate-400 hover:text-slate-600 px-2 py-1">
               나가기
             </button>
           </div>
         </div>
 
-        <!-- 참가자 상태 바 -->
+        <!-- 참가자 상태 바 (3·4인 방은 다른 참가자 클릭 시 추방 투표 버튼 표시) -->
         <div id="participants-bar" class="px-5 py-2.5 bg-slate-50/70 border-b border-slate-200/60 flex items-center gap-2 overflow-x-auto"></div>
 
         <!-- 채팅 로그 -->
@@ -568,7 +614,6 @@
 
         <!-- 하단 입력 & 진행률 & 탈출 버저 -->
         <div class="p-4 bg-white border-t border-slate-200/80 space-y-3">
-          <!-- 글자 수 프로그레스 -->
           <div>
             <div class="flex items-center justify-between text-xs mb-1.5">
               <span id="progress-label" class="font-bold text-slate-700">진행률</span>
@@ -607,28 +652,169 @@
     const REEL3_ACTIONS = ["고백하기", "키스하기", "손 잡기", "껴안기", "백허그하기", "이마 맞대기", "볼 꼬집기", "머리 쓰다듬기", "머리 묶어주기", "어깨 기대기", "무릎 베고 눕기", "벽치기", "턱 들어올리기", "눈물 닦아주기", "귓속말하기", "이름 부르기", "반지 끼워주기", "목걸이 걸어주기", "꽃다발 건네기", "편지 전하기", "좋아한다고 인정하기", "질투 티 내기", "삐지기", "달래주기", "사과하기", "용서해주기", "애교 부리기", "부끄러워하며 피하기", "시선 피하기", "빤히 쳐다보기", "웃음 참기", "울음 터뜨리기", "기습 뽀뽀하기", "손등에 입맞추기", "눈가에 키스하기", "목덜미에 얼굴 묻기", "품에 가두기", "데려다주기", "기다려주기", "재회하기", "이별 통보하기", "붙잡기", "밀쳐내기", "다시 끌어안기", "약속하기", "비밀 말하기", "거짓말하기", "진심 들키기", "마음 확인하기", "동거 제안하기", "우산 씌워주기", "겉옷 덮어주기", "간호하기", "죽 끓여주기", "밥 먹여주기", "약 챙겨주기", "붕대 감아주기", "밴드 붙여주기", "연고 발라주기", "열 재주기", "이불 덮어주기", "업어주기", "공주님 안기", "부축하기", "수건으로 닦아주기", "드라이기 말려주기", "머리 감겨주기", "커피 타주기", "우유 데워주기", "야식 만들어주기", "도시락 싸주기", "장 봐주기", "짐 들어주기", "신발 끈 묶어주기", "넥타이 매주기", "단추 채워주기", "지퍼 올려주기", "장갑 끼워주기", "목도리 둘러주기", "핫팩 건네기", "부채질해주기", "잠들 때까지 지켜보기", "깨워주기", "알람 대신 울려주기", "마중 나가기", "배웅하기", "집까지 데려오기", "재워주기", "같이 요리하기", "설거지 내기하기", "청소 돕기", "빨래 개주기", "가방 메주기", "안경 닦아주기", "책 읽어주기", "공부 알려주기", "필기 빌려주기", "노트 훔쳐보기", "사진 찍어주기", "그림 그려주기", "선물 숨겨두기", "총 겨누기", "칼 겨누기", "목 조르기", "멱살 잡기", "벽에 밀치기", "바닥에 눕히기", "손목 잡기", "발목 잡기", "수갑 채우기", "밧줄로 묶기", "입 막기", "눈 가리기", "감금하기", "납치하기", "구출하기", "탈출하기", "도망치기", "추격하기", "숨겨주기", "대신 맞기", "몸 던져 막기", "피 닦아주기", "상처 핥아주기", "독 빼주기", "치료해주기", "기절한 몸 옮기기", "주워오기", "길들이기", "복종시키기", "반항하기", "배신하기", "배신 용서하기", "거래 제안하기", "협박하기", "약점 잡기", "증거 숨기기", "정체 들키기", "정체 밝히기", "가면 벗기기", "목줄 채우기", "목줄 끊기", "계약 맺기", "저주 풀기", "저주 대신 받기", "피 마시기", "피 나눠주기", "마력 주입하기", "영혼 공유하기", "기억 지우기", "기억 되찾게 하기", "꿈속에서 만나기", "시간 되돌리기", "소원 들어주기", "기도 들어주기", "제물로 바치기", "신탁 내리기", "봉인 풀기", "봉인하기", "주접 떨기", "오해하기", "헛소리하기", "잠꼬대하기", "코 골다 깨기", "넘어지며 안기", "물 뿌리기", "음식 쏟기", "요리 망치기", "길 잃기", "문 잠가버리기", "엘리베이터 갇히기", "정전돼서 붙어있기", "귀신 보고 매달리기", "벌레 잡아주기", "노래 불러주기", "춤추기", "내기 지기", "벌칙 받기", "장난치기", "놀리기", "복수하기", "몰래 사진 찍기", "일기장 들키기", "통화 엿듣기", "핸드폰 바꾸기", "옷 바꿔 입기", "변장시켜주기", "화장시켜주기", "염색해주기", "향수 뿌려주기", "목소리 흉내내기", "거울 보며 연습하기", "밤샘 수다 떨기", "비밀 공유하기", "취해서 매달리기", "취해서 고백하기", "실수로 문자 보내기", "전화 잘못 걸기", "알람 못 듣고 지각하기", "우산 잃어버리기", "지갑 빌려주기", "돈 빌려달라기", "밥 사주기", "간식 뺏어먹기", "한 입만 달라기", "머리 헝클어뜨리기", "볼 찌르기", "간지럽히기", "다리 걸기", "소파 차지하기", "침대 뺏기", "몰래 손 잡기", "몰래 껴안기", "몰래 키스하기", "몰래 고백하기", "몰래 기다리기", "몰래 데려다주기", "몰래 숨겨주기", "몰래 간호하기", "몰래 업어주기", "몰래 지켜보기", "몰래 달래주기", "몰래 사과하기", "몰래 붙잡기", "몰래 찾아내기", "몰래 구해주기", "몰래 밀쳐내기", "몰래 머리 쓰다듬기", "몰래 눈물 닦기", "몰래 비밀 지키기", "몰래 약속하기", "몰래 전화 걸기", "몰래 편지 남기기", "몰래 옷 입혀주기", "몰래 우산 씌워주기", "몰래 총 겨누기", "몰래 칼 내려놓기", "몰래 상처 치료하기", "몰래 이름 부르기", "몰래 목소리 듣기", "몰래 거짓말하기", "몰래 진심 전하기", "몰래 밥 챙겨주기", "몰래 이불 덮어주기", "몰래 수갑 풀기", "몰래 기억 떠올리기", "몰래 선물 주기", "몰래 질투하기", "억지로 손 잡기", "억지로 껴안기", "억지로 키스하기", "억지로 고백하기", "억지로 기다리기", "억지로 데려다주기", "억지로 숨겨주기", "억지로 간호하기", "억지로 업어주기", "억지로 지켜보기", "억지로 달래주기", "억지로 사과하기", "억지로 붙잡기", "억지로 찾아내기", "억지로 구해주기", "억지로 밀쳐내기", "억지로 머리 쓰다듬기", "억지로 눈물 닦기", "억지로 비밀 지키기", "억지로 약속하기", "억지로 사진 찍기", "억지로 전화 걸기", "억지로 편지 남기기", "억지로 옷 입혀주기", "억지로 우산 씌워주기", "억지로 총 겨누기", "억지로 칼 내려놓기", "억지로 상처 치료하기", "억지로 이름 부르기", "억지로 목소리 듣기", "억지로 거짓말하기", "억지로 진심 전하기", "억지로 밥 챙겨주기", "억지로 이불 덮어주기", "억지로 수갑 풀기", "억지로 기억 떠올리기", "억지로 선물 주기", "억지로 질투하기", "조심스레 손 잡기", "조심스레 껴안기", "조심스레 키스하기", "조심스레 고백하기", "조심스레 기다리기", "조심스레 데려다주기", "조심스레 숨겨주기", "조심스레 간호하기", "조심스레 업어주기", "조심스레 지켜보기", "조심스레 달래주기", "조심스레 사과하기", "조심스레 붙잡기", "조심스레 찾아내기", "조심스레 구해주기", "조심스레 밀쳐내기", "조심스레 머리 쓰다듬기", "조심스레 눈물 닦기", "조심스레 비밀 지키기", "조심스레 약속하기", "조심스레 사진 찍기", "조심스레 전화 걸기", "조심스레 편지 남기기", "조심스레 옷 입혀주기", "조심스레 우산 씌워주기", "조심스레 총 겨누기", "조심스레 칼 내려놓기", "조심스레 상처 치료하기", "조심스레 이름 부르기", "조심스레 목소리 듣기", "조심스레 거짓말하기", "조심스레 진심 전하기", "조심스레 밥 챙겨주기", "조심스레 이불 덮어주기", "조심스레 수갑 풀기", "조심스레 기억 떠올리기", "조심스레 선물 주기", "조심스레 질투하기", "다급하게 손 잡기", "다급하게 껴안기", "다급하게 키스하기", "다급하게 고백하기", "다급하게 기다리기", "다급하게 데려다주기", "다급하게 숨겨주기", "다급하게 간호하기", "다급하게 업어주기", "다급하게 지켜보기", "다급하게 달래주기", "다급하게 사과하기", "다급하게 붙잡기", "다급하게 찾아내기", "다급하게 구해주기", "다급하게 밀쳐내기", "다급하게 머리 쓰다듬기", "다급하게 눈물 닦기", "다급하게 비밀 지키기", "다급하게 약속하기", "다급하게 사진 찍기", "다급하게 전화 걸기", "다급하게 편지 남기기", "다급하게 옷 입혀주기", "다급하게 우산 씌워주기", "다급하게 총 겨누기", "다급하게 칼 내려놓기", "다급하게 상처 치료하기", "다급하게 이름 부르기", "다급하게 목소리 듣기", "다급하게 거짓말하기", "다급하게 진심 전하기", "다급하게 밥 챙겨주기", "다급하게 이불 덮어주기", "다급하게 수갑 풀기", "다급하게 기억 떠올리기", "다급하게 선물 주기", "다급하게 질투하기", "장난스레 손 잡기", "장난스레 껴안기", "장난스레 키스하기", "장난스레 고백하기", "장난스레 기다리기", "장난스레 데려다주기", "장난스레 숨겨주기", "장난스레 간호하기", "장난스레 업어주기", "장난스레 지켜보기", "장난스레 달래주기", "장난스레 사과하기", "장난스레 붙잡기", "장난스레 찾아내기", "장난스레 구해주기", "장난스레 밀쳐내기", "장난스레 머리 쓰다듬기", "장난스레 눈물 닦기", "장난스레 비밀 지키기", "장난스레 약속하기", "장난스레 사진 찍기", "장난스레 전화 걸기", "장난스레 편지 남기기", "장난스레 옷 입혀주기", "장난스레 우산 씌워주기", "장난스레 총 겨누기", "장난스레 칼 내려놓기", "장난스레 상처 치료하기", "장난스레 이름 부르기", "장난스레 목소리 듣기", "장난스레 거짓말하기", "장난스레 진심 전하기", "장난스레 밥 챙겨주기", "장난스레 이불 덮어주기", "장난스레 수갑 풀기", "장난스레 기억 떠올리기", "장난스레 선물 주기", "장난스레 질투하기", "무뚝뚝하게 손 잡기", "무뚝뚝하게 껴안기", "무뚝뚝하게 키스하기", "무뚝뚝하게 고백하기", "무뚝뚝하게 기다리기", "무뚝뚝하게 데려다주기", "무뚝뚝하게 숨겨주기", "무뚝뚝하게 간호하기", "무뚝뚝하게 업어주기", "무뚝뚝하게 지켜보기", "무뚝뚝하게 달래주기", "무뚝뚝하게 사과하기", "무뚝뚝하게 붙잡기", "무뚝뚝하게 찾아내기", "무뚝뚝하게 구해주기", "무뚝뚝하게 밀쳐내기", "무뚝뚝하게 머리 쓰다듬기", "무뚝뚝하게 눈물 닦기", "무뚝뚝하게 비밀 지키기", "무뚝뚝하게 약속하기", "무뚝뚝하게 사진 찍기", "무뚝뚝하게 전화 걸기", "무뚝뚝하게 편지 남기기", "무뚝뚝하게 옷 입혀주기", "무뚝뚝하게 우산 씌워주기", "무뚝뚝하게 총 겨누기", "무뚝뚝하게 칼 내려놓기", "무뚝뚝하게 상처 치료하기", "무뚝뚝하게 이름 부르기", "무뚝뚝하게 목소리 듣기", "무뚝뚝하게 거짓말하기", "무뚝뚝하게 진심 전하기", "무뚝뚝하게 밥 챙겨주기", "무뚝뚝하게 이불 덮어주기", "무뚝뚝하게 수갑 풀기", "무뚝뚝하게 기억 떠올리기", "무뚝뚝하게 선물 주기", "무뚝뚝하게 질투하기", "울먹이며 손 잡기", "울먹이며 껴안기", "울먹이며 키스하기", "울먹이며 고백하기", "울먹이며 기다리기", "울먹이며 데려다주기", "울먹이며 숨겨주기", "울먹이며 간호하기", "울먹이며 업어주기", "울먹이며 지켜보기", "울먹이며 달래주기", "울먹이며 사과하기", "울먹이며 붙잡기", "울먹이며 찾아내기", "울먹이며 구해주기", "울먹이며 밀쳐내기", "울먹이며 머리 쓰다듬기", "울먹이며 눈물 닦기", "울먹이며 비밀 지키기", "울먹이며 약속하기", "울먹이며 사진 찍기", "울먹이며 전화 걸기", "울먹이며 편지 남기기", "울먹이며 옷 입혀주기", "울먹이며 우산 씌워주기", "울먹이며 총 겨누기", "울먹이며 칼 내려놓기", "울먹이며 상처 치료하기", "울먹이며 이름 부르기", "울먹이며 목소리 듣기", "울먹이며 거짓말하기", "울먹이며 진심 전하기", "울먹이며 밥 챙겨주기", "울먹이며 이불 덮어주기", "울먹이며 수갑 풀기", "울먹이며 기억 떠올리기", "울먹이며 선물 주기", "울먹이며 질투하기", "웃으며 손 잡기", "웃으며 껴안기", "웃으며 키스하기", "웃으며 고백하기", "웃으며 기다리기", "웃으며 데려다주기", "웃으며 숨겨주기", "웃으며 간호하기", "웃으며 업어주기", "웃으며 지켜보기", "웃으며 달래주기", "웃으며 사과하기", "웃으며 붙잡기", "웃으며 찾아내기", "웃으며 구해주기", "웃으며 밀쳐내기", "웃으며 머리 쓰다듬기", "웃으며 눈물 닦기", "웃으며 비밀 지키기", "웃으며 약속하기", "웃으며 사진 찍기", "웃으며 전화 걸기", "웃으며 편지 남기기", "웃으며 옷 입혀주기", "웃으며 우산 씌워주기", "웃으며 총 겨누기", "웃으며 칼 내려놓기", "웃으며 상처 치료하기", "웃으며 이름 부르기", "웃으며 목소리 듣기", "웃으며 거짓말하기", "웃으며 진심 전하기", "웃으며 밥 챙겨주기", "웃으며 이불 덮어주기", "웃으며 수갑 풀기", "웃으며 기억 떠올리기", "웃으며 선물 주기", "웃으며 질투하기", "밤새 손 잡기", "밤새 껴안기", "밤새 키스하기", "밤새 고백하기", "밤새 기다리기", "밤새 데려다주기"];
     const COUNT_OPTIONS = [100, 300, 500, 1000, 3000, 5000, 10000];
 
-    const STORAGE_KEY = 'sseolmotbang_bkdk_v5_nobot';
+    const STORAGE_KEY = 'sseolmotbang_bkdk_v6_live';
     const RANDOM_NICKS = ['폭발감자', '올마이트팬', '캇데쿠러버', '새벽감성', '히어로노트', '오렌지민트', '마운틴데쿠', '그라데이션'];
+    const EMERGENCY_COOLDOWN_MS = 180000; // 3분
+
+    // 내 고유 세션 ID (브라우저 탭마다 새로 발급되어 탭 2개 테스트 가능)
+    const MY_CLIENT_ID = 'u_' + Math.random().toString(36).slice(2, 10);
 
     // =========================================
-    // 2. 상태 관리 (테스트 봇 제거 완료)
+    // 2. 실시간 접속자 수 / 채팅 동기화 (BroadcastChannel)
+    //    * 같은 브라우저 여러 탭 간에는 즉시 실시간 연동됩니다.
+    //    * 서로 다른 기기/사람 간 연동은 WebSocket/Firebase 백엔드 연결이 필요합니다.
     // =========================================
+    const channel = (typeof BroadcastChannel !== 'undefined')
+      ? new BroadcastChannel('sseolmotbang_bkdk_channel_v1')
+      : null;
+
+    const activePeers = new Map(); // clientId -> lastSeenTs
+    activePeers.set(MY_CLIENT_ID, Date.now());
+
     let state = {
       phase: 'lobby', // lobby | matching | roulette | room
       roomCode: '',
       capacity: 3,
-      me: { name: '', chars: 0, escaped: false },
-      participants: [], // { name, chars, escaped, typing, isPlaceholder }
+      roomEnteredAt: 0,
+      me: { id: MY_CLIENT_ID, name: '', chars: 0, escaped: false },
+      participants: [], // { id, name, chars, escaped, typing }
       topic: { r1: '', r2: '', r3: '' },
       targetChars: 500,
       targetMode: 'individual', // 'individual' (<=3000) | 'combined' (>=5000)
-      messages: [], // { sender, text, isMe, isSystem, ts }
-      draft: ''
+      messages: [], // { sender, senderId, text, isMe, isSystem, ts }
+      draft: '',
+      vote: null // { targetId, targetName, initiatorId, votes: { [clientId]: 'yes'|'no' } }
     };
 
     let matchTimer = null;
     let confirmTimer = null;
+    let emergencyTimer = null;
+    let presenceTimer = null;
     let audioCtx = null;
+
+    function broadcast(payload) {
+      if (!channel) return;
+      try {
+        channel.postMessage({ ...payload, from: MY_CLIENT_ID, ts: Date.now() });
+      } catch (e) {}
+    }
+
+    function getOnlineCount() {
+      const now = Date.now();
+      for (const [id, last] of activePeers.entries()) {
+        if (id !== MY_CLIENT_ID && now - last > 5000) {
+          activePeers.delete(id);
+        }
+      }
+      activePeers.set(MY_CLIENT_ID, now);
+      return activePeers.size;
+    }
+
+    function updateOnlineUI() {
+      const count = getOnlineCount();
+      $('online-count').textContent = count;
+      const dot = $('online-dot');
+      const btn = $('btn-start-match');
+      const hint = $('lobby-online-hint');
+
+      if (count >= 2) {
+        dot.className = 'w-2 h-2 rounded-full bg-[#88DFC3]';
+        btn.disabled = false;
+        btn.textContent = `랜덤 방 입장 & 매칭 시작 (접속 ${count}명)`;
+        hint.textContent = '2명 이상 접속 중이라 지금 바로 시작할 수 있습니다.';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        btn.disabled = true;
+        btn.textContent = '혼자서는 시작할 수 없어요 (2명 이상 필요)';
+        hint.textContent = '같은 브라우저에서 새 탭을 하나 더 열거나 다른 접속자가 들어오면 활성화됩니다.';
+      }
+    }
+
+    if (channel) {
+      channel.onmessage = (event) => {
+        const msg = event.data;
+        if (!msg || msg.from === MY_CLIENT_ID) return;
+
+        if (msg.type === 'HEARTBEAT') {
+          activePeers.set(msg.from, Date.now());
+          updateOnlineUI();
+          return;
+        }
+
+        // 같은 방에 있는 경우 실시간 메시지/상태 반영
+        if (state.phase === 'room' && msg.roomCode === state.roomCode) {
+          if (msg.type === 'CHAT') {
+            const exists = state.participants.find(p => p.id === msg.from);
+            if (!exists) {
+              state.participants.push({ id: msg.from, name: msg.sender, chars: 0, escaped: false, typing: false });
+            }
+            const targetP = state.participants.find(p => p.id === msg.from);
+            if (targetP) targetP.chars += msg.text.length;
+
+            state.messages.push({
+              sender: msg.sender,
+              senderId: msg.from,
+              text: msg.text,
+              isMe: false,
+              isSystem: false,
+              ts: msg.ts
+            });
+            saveState();
+            renderParticipants();
+            renderMessages();
+            updateProgressUI();
+          } else if (msg.type === 'JOIN_ROOM') {
+            if (!state.participants.find(p => p.id === msg.from)) {
+              state.participants.push({ id: msg.from, name: msg.name, chars: 0, escaped: false, typing: false });
+              state.messages.push({
+                sender: 'SYSTEM',
+                text: `${msg.name}님이 방에 입장했습니다.`,
+                isMe: false,
+                isSystem: true,
+                ts: msg.ts
+              });
+              renderParticipants();
+              renderMessages();
+              updateProgressUI();
+            }
+          } else if (msg.type === 'VOTE_START') {
+            state.vote = msg.vote;
+            renderVoteModal();
+          } else if (msg.type === 'VOTE_CAST') {
+            if (state.vote && state.vote.targetId === msg.targetId) {
+              state.vote.votes[msg.from] = msg.choice;
+              evaluateVote();
+            }
+          } else if (msg.type === 'KICKED') {
+            if (msg.targetId === MY_CLIENT_ID) {
+              alert('투표에 의해 방에서 추방되었습니다.');
+              leaveRoomClean();
+            } else {
+              removeParticipantById(msg.targetId, `${msg.targetName}님이 투표로 추방되었습니다.`);
+            }
+          } else if (msg.type === 'EMERGENCY_EXIT') {
+            state.messages.push({
+              sender: 'SYSTEM',
+              text: `${msg.name}님이 비상탈출 버튼으로 방을 나갔습니다.`,
+              isMe: false,
+              isSystem: true,
+              ts: msg.ts
+            });
+            renderMessages();
+          }
+        }
+      };
+    }
+
+    function startPresenceHeartbeat() {
+      updateOnlineUI();
+      broadcast({ type: 'HEARTBEAT' });
+      clearInterval(presenceTimer);
+      presenceTimer = setInterval(() => {
+        broadcast({ type: 'HEARTBEAT' });
+        updateOnlineUI();
+      }, 2000);
+    }
 
     // =========================================
     // 3. Web Audio 효과음
@@ -663,16 +849,11 @@
       playTone(180, 0.09, 'sawtooth', 0.04);
       setTimeout(() => playTone(110, 0.12, 'triangle', 0.05), 90);
     }
-
-    function playTickSound() {
-      playTone(620, 0.035, 'triangle', 0.035);
-    }
-
+    function playTickSound() { playTone(620, 0.035, 'triangle', 0.035); }
     function playDingSound() {
       playTone(880, 0.25, 'sine', 0.06);
       setTimeout(() => playTone(1320, 0.35, 'sine', 0.05), 75);
     }
-
     function playUnlockSound() {
       playTone(523.25, 0.14, 'sine', 0.06);
       setTimeout(() => playTone(659.25, 0.14, 'sine', 0.06), 110);
@@ -684,30 +865,28 @@
     // 4. 유틸리티 & 저장/복구
     // =========================================
     const $ = (id) => document.getElementById(id);
-
-    function pick(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
-
     function makeRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let out = 'BKDK-';
       for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
       return out;
     }
-
     function saveState() {
       if (state.phase === 'room') {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       }
     }
-
     function clearSavedState() {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     }
-
     function showView(viewId) {
       ['view-lobby', 'view-matching', 'view-roulette', 'view-room'].forEach(id => {
         $(id).classList.toggle('hidden', id !== viewId);
@@ -722,9 +901,7 @@
       overlay.classList.add('closed');
       setTimeout(() => {
         if (typeof onCovered === 'function') onCovered();
-        setTimeout(() => {
-          overlay.classList.remove('closed');
-        }, 260);
+        setTimeout(() => { overlay.classList.remove('closed'); }, 260);
       }, 720);
     }
 
@@ -757,12 +934,11 @@
       $('btn-cancel-match').addEventListener('click', cancelMatching);
       $('btn-send').addEventListener('click', sendMessage);
       $('btn-buzzer').addEventListener('click', triggerEscape);
-      $('btn-leave-room').addEventListener('click', () => {
-        clearSavedState();
-        state.phase = 'lobby';
-        $('header-room-badge').classList.add('hidden');
-        showView('view-lobby');
-      });
+      $('btn-emergency-exit').addEventListener('click', triggerEmergencyExit);
+      $('btn-leave-room').addEventListener('click', leaveRoomClean);
+
+      $('btn-vote-yes').addEventListener('click', () => castVote('yes'));
+      $('btn-vote-no').addEventListener('click', () => castVote('no'));
 
       $('chat-input').addEventListener('input', (e) => {
         state.draft = e.target.value;
@@ -778,10 +954,7 @@
       });
 
       $('btn-copy-story').addEventListener('click', () => {
-        const myLines = state.messages
-          .filter(m => m.isMe)
-          .map(m => m.text)
-          .join('\n\n');
+        const myLines = state.messages.filter(m => m.isMe).map(m => m.text).join('\n\n');
         navigator.clipboard?.writeText(myLines || '').then(() => {
           $('btn-copy-story').textContent = '복사 완료!';
           setTimeout(() => $('btn-copy-story').textContent = '내가 쓴 썰 복사하기', 1600);
@@ -793,14 +966,23 @@
       $('btn-new-room').addEventListener('click', () => {
         $('escape-modal').classList.add('hidden');
         $('escape-modal').classList.remove('flex');
-        clearSavedState();
-        state.phase = 'lobby';
-        $('header-room-badge').classList.add('hidden');
-        showView('view-lobby');
+        leaveRoomClean();
       });
 
-      // 새로고침(F5) 재접속 복구 체크
+      startPresenceHeartbeat();
       checkSavedRoom();
+    }
+
+    function leaveRoomClean() {
+      clearSavedState();
+      clearInterval(emergencyTimer);
+      state.phase = 'lobby';
+      state.vote = null;
+      $('vote-modal').classList.add('hidden');
+      $('vote-modal').classList.remove('flex');
+      $('header-room-badge').classList.add('hidden');
+      showView('view-lobby');
+      updateOnlineUI();
     }
 
     function checkSavedRoom() {
@@ -815,6 +997,7 @@
 
           $('rec-restore').onclick = () => {
             state = parsed;
+            state.me.id = MY_CLIENT_ID;
             $('recover-modal').classList.add('hidden');
             $('recover-modal').classList.remove('flex');
             enterRoomUI();
@@ -832,23 +1015,29 @@
     }
 
     // =========================================
-    // 7. 매칭 (테스트 봇 제거 - 본인 입장 및 빈자리 표시)
+    // 7. 매칭 (접속 인원 2명 이상일 때만 시작 가능)
     // =========================================
     function startMatching() {
+      if (getOnlineCount() < 2) {
+        updateOnlineUI();
+        return;
+      }
+
       const nick = ($('nickname-input').value || '').trim() || ('익명' + Math.floor(10 + Math.random() * 89));
       state.roomCode = makeRoomCode();
-      state.me = { name: nick, chars: 0, escaped: false };
+      state.me = { id: MY_CLIENT_ID, name: nick, chars: 0, escaped: false };
       state.messages = [];
       state.draft = '';
+      state.vote = null;
       state.phase = 'matching';
 
       state.participants = [
-        { name: nick, chars: 0, escaped: false, typing: false, isPlaceholder: false }
+        { id: MY_CLIENT_ID, name: nick, chars: 0, escaped: false, typing: false }
       ];
 
       showView('view-matching');
       renderMatchSlots();
-      $('match-status-text').textContent = '방 코드 생성 완료! 룰렛 방으로 이동합니다.';
+      $('match-status-text').textContent = '접속 확인 완료! 룰렛 방으로 이동합니다.';
 
       clearTimeout(matchTimer);
       matchTimer = setTimeout(() => {
@@ -871,7 +1060,7 @@
         div.className = p
           ? 'rounded-2xl border border-[#C5F0E1] bg-[#EBFBF5] p-3 text-sm font-bold text-[#35846B] flex items-center justify-center gap-1.5'
           : 'rounded-2xl border border-dashed border-slate-200 bg-white/70 p-3 text-xs font-medium text-slate-400 flex items-center justify-center';
-        div.textContent = p ? `${p.name} (나)` : '빈 자리 (연결 대기)';
+        div.textContent = p ? `${p.name} (나)` : '빈 자리 (입장 대기)';
         container.appendChild(div);
       }
     }
@@ -916,7 +1105,7 @@
         const remaining = totalSteps - step;
         let delay = baseDelay;
         if (remaining <= 6) {
-          delay = 140 + (6 - remaining) * 65; // 틱... 틱... 틱...
+          delay = 140 + (6 - remaining) * 65;
           playTickSound();
         } else if (remaining <= 14) {
           delay = baseDelay + (14 - remaining) * 9;
@@ -932,10 +1121,7 @@
       $('roulette-step-label').textContent = 'STEP 1 / 2 · 랜덤 주제 추첨';
       $('roulette-title').textContent = '오늘의 캇데쿠 키워드는?';
       $('topic-roulette-hint').textContent = '레버가 당겨지면 순서대로 멈춥니다.';
-      $('guide-1').classList.remove('locked');
-      $('guide-2').classList.remove('locked');
-      $('guide-3').classList.remove('locked');
-      $('guide-count').classList.remove('locked');
+      ['guide-1', 'guide-2', 'guide-3', 'guide-count'].forEach(id => $(id).classList.remove('locked'));
 
       renderReel('reel-1', REEL1_TOPICS, 0);
       renderReel('reel-2', REEL2_PAIRS, 0);
@@ -944,42 +1130,22 @@
 
       showView('view-roulette');
 
-      // 레버 당김 애니메이션
       setTimeout(() => {
         const arm = $('slot-lever-arm');
         arm.classList.add('pulled');
         playLeverSound();
         setTimeout(() => arm.classList.remove('pulled'), 340);
 
-        // 3단 릴 순차 감속 정지
         spinReel({
-          elId: 'reel-1',
-          guideId: 'guide-1',
-          items: REEL1_TOPICS,
-          totalSteps: 28,
-          baseDelay: 42,
-          onDone: (val1) => {
-            state.topic.r1 = val1;
-          }
+          elId: 'reel-1', guideId: 'guide-1', items: REEL1_TOPICS, totalSteps: 28, baseDelay: 42,
+          onDone: (val1) => { state.topic.r1 = val1; }
         });
-
         spinReel({
-          elId: 'reel-2',
-          guideId: 'guide-2',
-          items: REEL2_PAIRS,
-          totalSteps: 42,
-          baseDelay: 46,
-          onDone: (val2) => {
-            state.topic.r2 = val2;
-          }
+          elId: 'reel-2', guideId: 'guide-2', items: REEL2_PAIRS, totalSteps: 42, baseDelay: 46,
+          onDone: (val2) => { state.topic.r2 = val2; }
         });
-
         spinReel({
-          elId: 'reel-3',
-          guideId: 'guide-3',
-          items: REEL3_ACTIONS,
-          totalSteps: 58,
-          baseDelay: 48,
+          elId: 'reel-3', guideId: 'guide-3', items: REEL3_ACTIONS, totalSteps: 58, baseDelay: 48,
           onDone: (val3) => {
             state.topic.r3 = val3;
             $('topic-roulette-hint').textContent = '주제 확정! 글자 수 룰렛으로 이동합니다...';
@@ -997,11 +1163,7 @@
 
       setTimeout(() => {
         spinReel({
-          elId: 'reel-count',
-          guideId: 'guide-count',
-          items: COUNT_OPTIONS,
-          totalSteps: 36,
-          baseDelay: 55,
+          elId: 'reel-count', guideId: 'guide-count', items: COUNT_OPTIONS, totalSteps: 36, baseDelay: 55,
           formatter: (v) => `${v}자`,
           onDone: (val) => {
             state.targetChars = val;
@@ -1038,6 +1200,7 @@
         ov.classList.remove('flex');
         playDoorTransition(() => {
           state.phase = 'room';
+          state.roomEnteredAt = Date.now();
           state.messages = [{
             sender: 'SYSTEM',
             text: `방이 잠겼습니다. 주제: [${state.topic.r1}] ${state.topic.r2} · ${state.topic.r3} / 탈출 조건: ${state.targetChars.toLocaleString()}자 (${modeText})`,
@@ -1046,12 +1209,12 @@
             ts: Date.now()
           }];
           saveState();
+          broadcast({ type: 'JOIN_ROOM', roomCode: state.roomCode, name: state.me.name });
           enterRoomUI();
         });
       };
 
       $('ov-enter-now').onclick = finish;
-
       confirmTimer = setInterval(() => {
         const elapsed = Date.now() - start;
         const left = Math.max(0, totalMs - elapsed);
@@ -1062,7 +1225,7 @@
     }
 
     // =========================================
-    // 10. 본 방 UI & 채팅 & 글자 수 계산
+    // 10. 본 방 UI · 2인 비상탈출(3분 쿨타임) · 3·4인 추방 투표
     // =========================================
     function enterRoomUI() {
       $('header-room-badge').textContent = state.roomCode;
@@ -1075,28 +1238,177 @@
         : `개인 ${state.targetChars.toLocaleString()}자`;
       $('chat-input').value = state.draft || '';
 
+      setupEmergencyExitButton();
       showView('view-room');
       renderParticipants();
       renderMessages();
       updateProgressUI();
     }
 
+    function setupEmergencyExitButton() {
+      const btn = $('btn-emergency-exit');
+      clearInterval(emergencyTimer);
+
+      if (state.capacity !== 2) {
+        btn.classList.add('hidden');
+        return;
+      }
+      btn.classList.remove('hidden');
+      if (!state.roomEnteredAt) state.roomEnteredAt = Date.now();
+
+      const tick = () => {
+        const elapsed = Date.now() - state.roomEnteredAt;
+        const leftMs = Math.max(0, EMERGENCY_COOLDOWN_MS - elapsed);
+        if (leftMs <= 0) {
+          btn.disabled = false;
+          btn.textContent = '비상탈출';
+          clearInterval(emergencyTimer);
+        } else {
+          btn.disabled = true;
+          const totalSec = Math.ceil(leftMs / 1000);
+          const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+          const ss = String(totalSec % 60).padStart(2, '0');
+          btn.textContent = `비상탈출 (${mm}:${ss})`;
+        }
+      };
+      tick();
+      emergencyTimer = setInterval(tick, 1000);
+    }
+
+    function triggerEmergencyExit() {
+      if ($('btn-emergency-exit').disabled) return;
+      if (!confirm('비상탈출 버튼으로 현재 2인 방을 나가시겠습니까?')) return;
+      broadcast({ type: 'EMERGENCY_EXIT', roomCode: state.roomCode, name: state.me.name });
+      $('esc-badge').textContent = 'EMERGENCY EXIT';
+      $('esc-badge').className = 'inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-xs font-bold text-rose-600 mb-3';
+      $('esc-title').textContent = '비상탈출 완료';
+      $('esc-summary').textContent = '입장 후 3분이 지나 비상탈출 버튼으로 방에서 나왔습니다.';
+      $('escape-modal').classList.remove('hidden');
+      $('escape-modal').classList.add('flex');
+    }
+
     function renderParticipants() {
       const bar = $('participants-bar');
       bar.innerHTML = '';
-      state.participants.forEach((p, idx) => {
+      state.participants.forEach((p) => {
+        const isMe = p.id === MY_CLIENT_ID;
         const chip = document.createElement('div');
         chip.className = 'inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1 text-xs shrink-0';
         const dotColor = p.escaped ? 'bg-[#88DFC3]' : (p.typing ? 'bg-[#FFB38A] animate-pulse' : 'bg-slate-300');
-        const label = idx === 0 ? `${p.name} (나)` : p.name;
-        const status = p.escaped ? '탈출' : (p.typing ? '입력 중...' : `${p.chars}자`);
+        const label = isMe ? `${p.name} (나)` : p.name;
+        const status = p.escaped ? '탈출' : `${p.chars}자`;
+
         chip.innerHTML = `
           <span class="w-2 h-2 rounded-full ${dotColor}"></span>
           <span class="font-bold text-slate-700">${escapeHtml(label)}</span>
           <span class="text-[11px] text-slate-400">${status}</span>
         `;
+
+        // 3·4인 방일 때 본인이 아닌 다른 참가자에게 추방 투표 버튼 표시
+        if (state.capacity >= 3 && !isMe) {
+          const kickBtn = document.createElement('button');
+          kickBtn.type = 'button';
+          kickBtn.className = 'ml-1 rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 text-[10px] font-bold text-rose-600 hover:bg-rose-100';
+          kickBtn.textContent = '추방 투표';
+          kickBtn.onclick = () => startKickVote(p);
+          chip.appendChild(kickBtn);
+        }
         bar.appendChild(chip);
       });
+    }
+
+    function startKickVote(target) {
+      if (state.capacity < 3) return;
+      state.vote = {
+        targetId: target.id,
+        targetName: target.name,
+        initiatorId: MY_CLIENT_ID,
+        votes: { [MY_CLIENT_ID]: 'yes' } // 발의자는 자동 찬성
+      };
+      broadcast({ type: 'VOTE_START', roomCode: state.roomCode, vote: state.vote });
+      renderVoteModal();
+      evaluateVote();
+    }
+
+    function renderVoteModal() {
+      if (!state.vote) {
+        $('vote-modal').classList.add('hidden');
+        $('vote-modal').classList.remove('flex');
+        return;
+      }
+      const v = state.vote;
+      const isTarget = v.targetId === MY_CLIENT_ID;
+      const eligibleCount = Math.max(1, state.participants.length - 1);
+      const needed = Math.floor(eligibleCount / 2) + 1;
+      const yesCount = Object.values(v.votes).filter(c => c === 'yes').length;
+      const noCount = Object.values(v.votes).filter(c => c === 'no').length;
+
+      $('vote-target-name').textContent = v.targetName;
+      $('vote-yes-count').textContent = yesCount;
+      $('vote-no-count').textContent = noCount;
+      $('vote-need-count').textContent = needed;
+
+      $('vote-action-buttons').classList.toggle('hidden', isTarget);
+      $('vote-disabled-notice').classList.toggle('hidden', !isTarget);
+
+      $('vote-modal').classList.remove('hidden');
+      $('vote-modal').classList.add('flex');
+    }
+
+    function castVote(choice) {
+      if (!state.vote || state.vote.targetId === MY_CLIENT_ID) return;
+      state.vote.votes[MY_CLIENT_ID] = choice;
+      broadcast({
+        type: 'VOTE_CAST',
+        roomCode: state.roomCode,
+        targetId: state.vote.targetId,
+        choice
+      });
+      evaluateVote();
+    }
+
+    function evaluateVote() {
+      if (!state.vote) return;
+      const v = state.vote;
+      const eligibleCount = Math.max(1, state.participants.length - 1);
+      const needed = Math.floor(eligibleCount / 2) + 1;
+      const yesCount = Object.values(v.votes).filter(c => c === 'yes').length;
+      const noCount = Object.values(v.votes).filter(c => c === 'no').length;
+
+      renderVoteModal();
+
+      if (yesCount >= needed) {
+        broadcast({ type: 'KICKED', roomCode: state.roomCode, targetId: v.targetId, targetName: v.targetName });
+        removeParticipantById(v.targetId, `${v.targetName}님이 투표로 추방되었습니다.`);
+        state.vote = null;
+        renderVoteModal();
+      } else if (noCount >= needed || (yesCount + noCount) >= eligibleCount) {
+        state.messages.push({
+          sender: 'SYSTEM',
+          text: `${v.targetName}님에 대한 추방 투표가 부결되었습니다.`,
+          isMe: false,
+          isSystem: true,
+          ts: Date.now()
+        });
+        state.vote = null;
+        renderVoteModal();
+        renderMessages();
+      }
+    }
+
+    function removeParticipantById(targetId, sysMsg) {
+      state.participants = state.participants.filter(p => p.id !== targetId);
+      state.messages.push({
+        sender: 'SYSTEM',
+        text: sysMsg,
+        isMe: false,
+        isSystem: true,
+        ts: Date.now()
+      });
+      saveState();
+      renderParticipants();
+      renderMessages();
+      updateProgressUI();
     }
 
     function renderMessages() {
@@ -1125,14 +1437,6 @@
       log.scrollTop = log.scrollHeight;
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     function updateProgressUI() {
       const draftLen = (state.draft || '').length;
       const myTotal = state.me.chars + draftLen;
@@ -1140,7 +1444,7 @@
       let currentVal = myTotal;
       if (state.targetMode === 'combined') {
         const othersTotal = state.participants
-          .filter((_, idx) => idx > 0)
+          .filter(p => p.id !== MY_CLIENT_ID)
           .reduce((sum, p) => sum + (p.chars || 0), 0);
         currentVal = myTotal + othersTotal;
         $('progress-label').textContent = `방 전체 합산 진행률 (내 글 ${myTotal}자 + 다른 참가자 ${othersTotal}자)`;
@@ -1152,8 +1456,7 @@
       $('progress-bar').style.width = `${pct}%`;
       $('progress-numbers').textContent = `${currentVal.toLocaleString()} / ${state.targetChars.toLocaleString()}자`;
 
-      const unlocked = currentVal >= state.targetChars;
-      $('btn-buzzer').disabled = !unlocked;
+      $('btn-buzzer').disabled = currentVal < state.targetChars;
     }
 
     function sendMessage() {
@@ -1162,14 +1465,17 @@
 
       state.messages.push({
         sender: state.me.name,
+        senderId: MY_CLIENT_ID,
         text,
         isMe: true,
         isSystem: false,
         ts: Date.now()
       });
       state.me.chars += text.length;
-      const mePart = state.participants[0];
+      const mePart = state.participants.find(p => p.id === MY_CLIENT_ID);
       if (mePart) mePart.chars = state.me.chars;
+
+      broadcast({ type: 'CHAT', roomCode: state.roomCode, sender: state.me.name, text });
 
       state.draft = '';
       $('chat-input').value = '';
@@ -1187,11 +1493,14 @@
       playUnlockSound();
       fireConfetti();
       state.me.escaped = true;
-      const mePart = state.participants[0];
+      const mePart = state.participants.find(p => p.id === MY_CLIENT_ID);
       if (mePart) mePart.escaped = true;
       renderParticipants();
 
       const modeText = state.targetMode === 'combined' ? '합산 달성' : '개인 달성';
+      $('esc-badge').textContent = 'ESCAPE COMPLETE';
+      $('esc-badge').className = 'inline-flex items-center gap-1.5 rounded-full bg-[#EBFBF5] border border-[#C5F0E1] px-3 py-1 text-xs font-bold text-[#35846B] mb-3';
+      $('esc-title').textContent = '탈출 성공!';
       $('esc-summary').textContent = `[${state.topic.r1}] ${state.topic.r2} · ${state.topic.r3} / ${state.targetChars.toLocaleString()}자 (${modeText}) 조건을 채워 새하얀 방에서 탈출했습니다.`;
       $('escape-modal').classList.remove('hidden');
       $('escape-modal').classList.add('flex');
@@ -1204,27 +1513,18 @@
       canvas.height = window.innerHeight;
       const colors = ['#FFB38A', '#88DFC3', '#FFD6BF', '#C5F0E1', '#FDE68A'];
       const pieces = Array.from({ length: 90 }, () => ({
-        x: canvas.width / 2,
-        y: canvas.height / 2,
-        vx: (Math.random() - 0.5) * 14,
-        vy: -Math.random() * 12 - 4,
-        size: 6 + Math.random() * 6,
-        color: pick(colors),
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.25
+        x: canvas.width / 2, y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 12 - 4,
+        size: 6 + Math.random() * 6, color: pick(colors),
+        rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.25
       }));
 
       let frames = 0;
       function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         pieces.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.35;
-          p.rot += p.vrot;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
+          p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.rot += p.vrot;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
           ctx.fillStyle = p.color;
           ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
           ctx.restore();
