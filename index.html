@@ -114,7 +114,7 @@
       margin: 0 auto 10px; box-shadow: 0 3px 6px rgba(0,0,0,0.2);
     }
 
-    /* 문 개폐 연출 (기본값: 닫힘 -> open 추가 시 열림) */
+    /* 문 개폐 연출 */
     .door-overlay {
       position: fixed; inset: 0; z-index: 65; pointer-events: none;
       display: flex; opacity: 0; transition: opacity 0.25s ease;
@@ -159,13 +159,13 @@
           <div class="glass-card rounded-3xl p-6">
             <div class="text-center mb-4">
               <span class="inline-flex rounded-full bg-[#FFF1E8] border border-[#FFD6BF] px-3 py-1 text-[11px] font-bold text-[#C26B42] mb-2">STEP 1 · 주제 추첨</span>
-              <h3 id="r3-status" class="text-xl font-extrabold text-slate-900">주제 룰렛이 돌아가고 있어요...</h3>
+              <h3 id="r3-status" class="text-xl font-extrabold text-slate-900">잠시 후 룰렛이 돌아갑니다...</h3>
             </div>
             <div class="flex items-center gap-4">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
-                <div id="reel-1" class="reel-box spinning"><span class="text-[10px] font-bold text-slate-400 mb-1">AU / 배경</span><span id="reel-1-text" class="text-sm font-extrabold text-center">-</span></div>
-                <div id="reel-2" class="reel-box spinning"><span class="text-[10px] font-bold text-slate-400 mb-1">관계 / 상황</span><span id="reel-2-text" class="text-sm font-extrabold text-center">-</span></div>
-                <div id="reel-3" class="reel-box spinning"><span class="text-[10px] font-bold text-slate-400 mb-1">행동</span><span id="reel-3-text" class="text-sm font-extrabold text-center">-</span></div>
+                <div id="reel-1" class="reel-box"><span class="text-[10px] font-bold text-slate-400 mb-1">AU / 배경</span><span id="reel-1-text" class="text-sm font-extrabold text-center">???</span></div>
+                <div id="reel-2" class="reel-box"><span class="text-[10px] font-bold text-slate-400 mb-1">관계 / 상황</span><span id="reel-2-text" class="text-sm font-extrabold text-center">???</span></div>
+                <div id="reel-3" class="reel-box"><span class="text-[10px] font-bold text-slate-400 mb-1">행동</span><span id="reel-3-text" class="text-sm font-extrabold text-center">???</span></div>
               </div>
               <div id="deco-lever" class="deco-lever-wrap shrink-0" aria-hidden="true">
                 <div class="deco-lever-stick"><div class="deco-lever-ball"></div></div>
@@ -180,8 +180,8 @@
             <div id="count-spin-box">
               <span class="inline-flex rounded-full bg-[#EBFBF5] border border-[#C5F0E1] px-3 py-1 text-[11px] font-bold text-[#35846B] mb-2">STEP 2 · 목표 글자수 추첨</span>
               <h3 class="text-xl font-extrabold text-slate-900 mb-4">목표 글자수 룰렛</h3>
-              <div id="reel-count" class="reel-box spinning max-w-xs mx-auto">
-                <span id="reel-count-text" class="text-2xl font-extrabold text-[#35846B]">-</span>
+              <div id="reel-count" class="reel-box max-w-xs mx-auto">
+                <span id="reel-count-text" class="text-2xl font-extrabold text-[#35846B]">???</span>
               </div>
             </div>
 
@@ -491,32 +491,47 @@
       }
     });
 
-    // 1. 순백 인트로 -> 2. 룰렛/슬라이드/글자수/메모장 -> 3. 순백 아웃트로 -> 4. 문 닫히며 대화방
+    // 1. 순백 인트로 -> 2. 하얀 화면 걷히며 멈춘 룰렛 노출 -> 3. 완전히 보인 뒤 자동 회전 -> 4. 슬라이드/글자수/메모장 -> 5. 순백 아웃트로 -> 6. 문 닫히며 대화방
     socket.on('matchFound', async (data) => {
       roomState = data;
       continuedAfterClear = false;
       myTexts = [];
       otherTexts = [];
 
-      // 1. 완전 하얀 배경 인트로
-      await showWhiteStoryLine('당신은 길을 걷다가 갑작스럽게 정신을 잃었습니다...', 2400);
-      await showWhiteStoryLine('그런 당신이 눈을 뜨자...', 2000);
-
-      // 2. 룰렛 페이드 인
       const overlay = $('roulette-overlay');
       const track = $('slide-track');
       const lever = $('deco-lever');
       const r1El = $('reel-1'), r2El = $('reel-2'), r3El = $('reel-3'), rcEl = $('reel-count');
 
+      // 룰렛 초기 상태: 멈춰있는 모습으로 미리 준비
       track.classList.remove('to-count');
       $('count-spin-box').classList.remove('hidden');
       $('wall-memo-box').classList.add('hidden');
-      [r1El, r2El, r3El, rcEl].forEach(el => el.classList.replace('locked', 'spinning'));
-      $('r3-status').textContent = '주제 룰렛이 돌아가고 있어요...';
-      overlay.classList.add('show');
+      lever.classList.remove('pulled');
+      [r1El, r2El, r3El, rcEl].forEach((el) => {
+        el.classList.remove('spinning', 'locked');
+      });
+      $('reel-1-text').textContent = '???';
+      $('reel-2-text').textContent = '???';
+      $('reel-3-text').textContent = '???';
+      $('reel-count-text').textContent = '???';
+      $('r3-status').textContent = '잠시 후 룰렛이 돌아갑니다...';
 
-      setTimeout(() => { lever.classList.add('pulled'); playTone(320, 0.12, 'sawtooth', 0.05); }, 300);
-      setTimeout(() => lever.classList.remove('pulled'), 950);
+      // 1. 완전 하얀 배경 인트로
+      await showWhiteStoryLine('당신은 길을 걷다가 갑작스럽게 정신을 잃었습니다...', 2400);
+      await showWhiteStoryLine('그런 당신이 눈을 뜨자...', 2000);
+
+      // 2. 멈춰있는 룰렛을 뒤에서 켜두고, 하얀 화면을 천천히 걷어내기
+      overlay.classList.add('show');
+      hideWhiteStoryOverlay();
+      await wait(1100);
+
+      // 3. 룰렛이 완전히 보인 뒤 자동 레버 + 회전 시작
+      $('r3-status').textContent = '주제 룰렛이 돌아가고 있어요...';
+      [r1El, r2El, r3El, rcEl].forEach((el) => el.classList.add('spinning'));
+
+      setTimeout(() => { lever.classList.add('pulled'); playTone(320, 0.12, 'sawtooth', 0.05); }, 150);
+      setTimeout(() => lever.classList.remove('pulled'), 800);
 
       const d1 = ['프로 히어로', '십걸', '신십걸', '카미십걸', '동양풍', '서양풍', 'K패치'];
       const d2 = ['바쿠고가 미도리야에게', '미도리야가 바쿠고에게', '서로가 서로에게'];
@@ -533,7 +548,7 @@
         if (rcEl.classList.contains('spinning')) $('reel-count-text').textContent = dCount[Math.floor(Math.random() * dCount.length)];
       }, 75);
 
-      await wait(950);
+      await wait(1100);
       r1El.classList.replace('spinning', 'locked'); $('reel-1-text').textContent = data.topic.r1; playTone(700, 0.12);
       await wait(700);
       r2El.classList.replace('spinning', 'locked'); $('reel-2-text').textContent = data.topic.r2; playTone(780, 0.12);
@@ -541,7 +556,7 @@
       r3El.classList.replace('spinning', 'locked'); $('reel-3-text').textContent = data.topic.r3;
       $('r3-status').textContent = '주제 확정! 글자수 룰렛으로 넘어갑니다.'; playFanfare();
 
-      // 가로 슬라이드 -> 글자수 룰렛
+      // 4. 가로 슬라이드 -> 글자수 룰렛
       await wait(750);
       track.classList.add('to-count');
       await wait(1450);
@@ -558,12 +573,12 @@
       $('wall-memo-box').classList.remove('hidden');
       await wait(6000);
 
-      // 룰렛 닫고 순백 아웃트로
+      // 5. 룰렛 닫고 순백 아웃트로
       overlay.classList.remove('show');
-      await wait(550);
+      await wait(650);
       await showWhiteStoryLine('당신은 이곳에서 탈출해야 합니다!', 2300);
 
-      // 문 닫히는 모션 -> 대화방 노출
+      // 6. 문 닫히는 모션 -> 대화방 노출
       playDoorCloseThenOpen(() => {
         hideWhiteStoryOverlay();
         $('header-room-badge').textContent = data.roomCode;
