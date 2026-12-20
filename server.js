@@ -6,22 +6,102 @@ const path = require('path');
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
-  cors: { origin: '*' }
+  cors: {
+    origin: [
+      'https://bkdk-white-room.onrender.com',
+      'http://localhost:3000'
+    ]
+  }
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+const PUBLIC_DIR = path.join(__dirname, 'public');
+app.use(express.static(PUBLIC_DIR));
 
-// 룰렛 데이터 (서버에서 한 번에 뽑아 방 전원에게 동일하게 전송)
-const REEL1_TOPICS = ["프로 히어로", "유에이 고등학교", "마피아", "인어", "신×인간", "오메가버스", "센티넬버스", "네임버스", "하나하키", "아포칼립스", "좀비 사태", "사극", "동양풍", "서양 판타지", "로맨스 판타지", "퇴마사", "사신", "뱀파이어", "수인", "요괴", "천사×악마", "대학생 캠퍼스", "오피스 직장인", "연예계 아이돌", "배우×매니저", "카페 알바", "편의점 야간", "기숙사 룸메이트", "동거", "소꿉친구", "회귀", "타임루프", "평행세계", "기억상실", "개성 사고", "유아화", "소형화", "빌런 데쿠", "빌런 바쿠고", "스파이", "형사×용의자", "의사×환자", "교사×제자", "왕×기사", "마법학교", "드래곤", "구미호", "도깨비", "우주선 조난", "사이버펑크", "느와르", "탐정", "해적", "서커스", "호텔리어", "요리사", "밴드", "스포츠 선수", "야쿠자", "경호원", "암살자", "비밀결사", "폐병원", "무인도", "설산 조난", "비 오는 골목", "막차 놓친 밤", "옥상", "보건실", "도서관", "노래방", "게임 속", "소설 빙의", "계약 연애", "위장 결혼", "정략 결혼", "이웃사촌", "선후배", "군대", "경찰", "소방관", "법정", "방송국", "미술관", "꽃집", "책방", "바(Bar)", "옥탑방", "한옥", "온천 여행", "여름 축제", "크리스마스", "할로윈", "졸업식", "입학식", "체육대회", "수학여행", "합숙 훈련", "야간 순찰", "재난 현장", "비밀 기지", "연구실", "감옥", "경매장", "무도회", "가면 파티", "폐교", "지하철", "기차 여행", "바닷가", "숲속 오두막", "장례식", "동창회"];
-const REEL2_PAIRS = ["바쿠고가 미도리야에게", "미도리야가 바쿠고에게", "서로가 서로에게", "술 취한 바쿠고가 미도리야에게", "술 취한 미도리야가 바쿠고에게", "다친 바쿠고가 미도리야에게", "다친 미도리야가 바쿠고에게", "기억 잃은 바쿠고가 미도리야에게", "기억 잃은 미도리야가 바쿠고에게", "질투하는 바쿠고가 미도리야에게", "질투하는 미도리야가 바쿠고에게", "울고 있는 미도리야에게 바쿠고가", "울고 있는 바쿠고에게 미도리야가", "잠결의 바쿠고가 미도리야에게", "잠결의 미도리야가 바쿠고에게", "흑화한 바쿠고가 미도리야에게", "흑화한 미도리야가 바쿠고에게", "도망친 미도리야에게 바쿠고가", "도망친 바쿠고에게 미도리야가", "숨어 있는 미도리야에게 바쿠고가", "숨어 있는 바쿠고에게 미도리야가", "비 맞은 바쿠고가 미도리야에게", "비 맞은 미도리야가 바쿠고에게", "열 나는 바쿠고가 미도리야에게", "열 나는 미도리야가 바쿠고에게", "화난 바쿠고가 미도리야에게", "화난 미도리야가 바쿠고에게", "부끄러워하는 바쿠고가 미도리야에게", "부끄러워하는 미도리야가 바쿠고에게", "어려진 바쿠고가 미도리야에게", "어려진 미도리야가 바쿠고에게", "작아진 미도리야에게 바쿠고가", "작아진 바쿠고에게 미도리야가", "지친 바쿠고가 미도리야에게", "지친 미도리야가 바쿠고에게", "초조한 바쿠고가 미도리야에게", "초조한 미도리야가 바쿠고에게", "오해한 바쿠고가 미도리야에게", "오해한 미도리야가 바쿠고에게", "고집 부리는 바쿠고에게 미도리야가", "고집 부리는 미도리야에게 바쿠고가", "먼저 떠난 바쿠고에게 미도리야가", "먼저 떠난 미도리야에게 바쿠고가", "밤샘한 바쿠고가 미도리야에게", "밤샘한 미도리야가 바쿠고에게", "우연히 마주친 바쿠고가 미도리야에게", "우연히 마주친 미도리야가 바쿠고에게"];
-const REEL3_ACTIONS = ["고백하기", "키스하기", "손 잡기", "껴안기", "백허그하기", "이마 맞대기", "볼 꼬집기", "머리 쓰다듬기", "머리 묶어주기", "어깨 기대기", "무릎 베고 눕기", "벽치기", "턱 들어올리기", "눈물 닦아주기", "귓속말하기", "이름 부르기", "반지 끼워주기", "목걸이 걸어주기", "꽃다발 건네기", "편지 전하기", "좋아한다고 인정하기", "질투 티 내기", "삐지기", "달래주기", "사과하기", "용서해주기", "애교 부리기", "부끄러워하며 피하기", "시선 피하기", "빤히 쳐다보기", "웃음 참기", "울음 터뜨리기", "기습 뽀뽀하기", "손등에 입맞추기", "눈가에 키스하기", "목덜미에 얼굴 묻기", "품에 가두기", "데려다주기", "기다려주기", "재회하기", "이별 통보하기", "붙잡기", "밀쳐내기", "다시 끌어안기", "약속하기", "비밀 말하기", "거짓말하기", "진심 들키기", "마음 확인하기", "동거 제안하기", "우산 씌워주기", "겉옷 덮어주기", "간호하기", "죽 끓여주기", "밥 먹여주기", "약 챙겨주기", "붕대 감아주기", "밴드 붙여주기", "연고 발라주기", "열 재주기", "이불 덮어주기", "업어주기", "공주님 안기", "부축하기", "수건으로 닦아주기", "드라이기 말려주기", "머리 감겨주기", "커피 타주기", "우유 데워주기", "야식 만들어주기", "도시락 싸주기", "장 봐주기", "짐 들어주기", "신발 끈 묶어주기", "넥타이 매주기", "단추 채워주기", "지퍼 올려주기", "장갑 끼워주기", "목도리 둘러주기", "핫팩 건네기", "부채질해주기", "잠들 때까지 지켜보기", "깨워주기", "알람 대신 울려주기", "마중 나가기", "배웅하기", "집까지 데려오기", "재워주기", "같이 요리하기", "설거지 내기하기", "청소 돕기", "빨래 개주기", "가방 메주기", "안경 닦아주기", "책 읽어주기", "공부 알려주기", "필기 빌려주기", "노트 훔쳐보기", "사진 찍어주기", "그림 그려주기", "선물 숨겨두기", "총 겨누기", "칼 겨누기", "목 조르기", "멱살 잡기", "벽에 밀치기", "바닥에 눕히기", "손목 잡기", "발목 잡기", "수갑 채우기", "밧줄로 묶기", "입 막기", "눈 가리기", "감금하기", "납치하기", "구출하기", "탈출하기", "도망치기", "추격하기", "숨겨주기", "대신 맞기", "몸 던져 막기", "피 닦아주기", "상처 핥아주기", "독 빼주기", "치료해주기", "기절한 몸 옮기기", "주워오기", "길들이기", "복종시키기", "반항하기", "배신하기", "배신 용서하기", "거래 제안하기", "협박하기", "약점 잡기", "증거 숨기기", "정체 들키기", "정체 밝히기", "가면 벗기기", "목줄 채우기", "목줄 끊기", "계약 맺기", "저주 풀기", "저주 대신 받기", "피 마시기", "피 나눠주기", "마력 주입하기", "영혼 공유하기", "기억 지우기", "기억 되찾게 하기", "꿈속에서 만나기", "시간 되돌리기", "소원 들어주기", "기도 들어주기", "제물로 바치기", "신탁 내리기", "봉인 풀기", "봉인하기"];
+app.get('/', (req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+});
+
+const REEL1_TOPICS = [
+  '프로 히어로', '유에이 고등학교', '마피아', '인어', '신×인간', '오메가버스', '센티넬버스',
+  '네임버스', '하나하키', '아포칼립스', '좀비 사태', '사극', '동양풍', '서양 판타지',
+  '로맨스 판타지', '퇴마사', '사신', '뱀파이어', '수인', '요괴', '천사×악마',
+  '대학생 캠퍼스', '오피스 직장인', '연예계 아이돌', '배우×매니저', '카페 알바', '편의점 야간',
+  '기숙사 룸메이트', '동거', '소꿉친구', '회귀', '타임루프', '평행세계', '기억상실',
+  '개성 사고', '유아화', '소형화', '빌런 데쿠', '빌런 바쿠고', '스파이', '형사×용의자',
+  '의사×환자', '교사×제자', '왕×기사', '마법학교', '드래곤', '구미호', '도깨비',
+  '우주선 조난', '사이버펑크', '느와르', '탐정', '해적', '서커스', '호텔리어',
+  '요리사', '밴드', '스포츠 선수', '야쿠자', '경호원', '암살자', '비밀결사',
+  '폐병원', '무인도', '설산 조난', '비 오는 골목', '막차 놓친 밤', '옥상', '보건실',
+  '도서관', '노래방', '게임 속', '소설 빙의', '계약 연애', '위장 결혼', '정략 결혼',
+  '이웃사촌', '선후배', '군대', '경찰', '소방관', '법정', '방송국', '미술관',
+  '꽃집', '책방', '바(Bar)', '옥탑방', '한옥', '온천 여행', '여름 축제', '크리스마스',
+  '할로윈', '졸업식', '입학식', '체육대회', '수학여행', '합숙 훈련', '야간 순찰',
+  '재난 현장', '비밀 기지', '연구실', '감옥', '경매장', '무도회', '가면 파티',
+  '폐교', '지하철', '기차 여행', '바닷가', '숲속 오두막', '장례식', '동창회'
+];
+
+const REEL2_PAIRS = [
+  '바쿠고가 미도리야에게', '미도리야가 바쿠고에게', '서로가 서로에게',
+  '술 취한 바쿠고가 미도리야에게', '술 취한 미도리야가 바쿠고에게',
+  '다친 바쿠고가 미도리야에게', '다친 미도리야가 바쿠고에게',
+  '기억 잃은 바쿠고가 미도리야에게', '기억 잃은 미도리야가 바쿠고에게',
+  '질투하는 바쿠고가 미도리야에게', '질투하는 미도리야가 바쿠고에게',
+  '울고 있는 미도리야에게 바쿠고가', '울고 있는 바쿠고에게 미도리야가',
+  '잠결의 바쿠고가 미도리야에게', '잠결의 미도리야가 바쿠고에게',
+  '흑화한 바쿠고가 미도리야에게', '흑화한 미도리야가 바쿠고에게',
+  '도망친 미도리야에게 바쿠고가', '도망친 바쿠고에게 미도리야가',
+  '숨어 있는 미도리야에게 바쿠고가', '숨어 있는 바쿠고에게 미도리야가',
+  '비 맞은 바쿠고가 미도리야에게', '비 맞은 미도리야가 바쿠고에게',
+  '열 나는 바쿠고가 미도리야에게', '열 나는 미도리야가 바쿠고에게',
+  '화난 바쿠고가 미도리야에게', '화난 미도리야가 바쿠고에게',
+  '부끄러워하는 바쿠고가 미도리야에게', '부끄러워하는 미도리야가 바쿠고에게',
+  '어려진 바쿠고가 미도리야에게', '어려진 미도리야가 바쿠고에게',
+  '작아진 미도리야에게 바쿠고가', '작아진 바쿠고에게 미도리야가',
+  '지친 바쿠고가 미도리야에게', '지친 미도리야가 바쿠고에게',
+  '초조한 바쿠고가 미도리야에게', '초조한 미도리야가 바쿠고에게',
+  '오해한 바쿠고가 미도리야에게', '오해한 미도리야가 바쿠고에게',
+  '고집 부리는 바쿠고에게 미도리야가', '고집 부리는 미도리야가 바쿠고에게',
+  '먼저 떠난 바쿠고에게 미도리야가', '먼저 떠난 미도리야에게 바쿠고가',
+  '밤샘한 바쿠고가 미도리야에게', '밤샘한 미도리야가 바쿠고에게',
+  '우연히 마주친 바쿠고가 미도리야에게', '우연히 마주친 미도리야가 바쿠고에게'
+];
+
+const REEL3_ACTIONS = [
+  '고백하기', '키스하기', '손 잡기', '껴안기', '백허그하기', '이마 맞대기', '볼 꼬집기',
+  '머리 쓰다듬기', '머리 묶어주기', '어깨 기대기', '무릎 베고 눕기', '벽치기', '턱 들어올리기',
+  '눈물 닦아주기', '귓속말하기', '이름 부르기', '반지 끼워주기', '목걸이 걸어주기',
+  '꽃다발 건네기', '편지 전하기', '좋아한다고 인정하기', '질투 티 내기', '삐지기',
+  '달래주기', '사과하기', '용서해주기', '애교 부리기', '부끄러워하며 피하기', '시선 피하기',
+  '빤히 쳐다보기', '웃음 참기', '울음 터뜨리기', '기습 뽀뽀하기', '손등에 입맞추기',
+  '눈가에 키스하기', '목덜미에 얼굴 묻기', '품에 가두기', '데려다주기', '기다려주기',
+  '재회하기', '이별 통보하기', '붙잡기', '밀쳐내기', '다시 끌어안기', '약속하기',
+  '비밀 말하기', '거짓말하기', '진심 들키기', '마음 확인하기', '동거 제안하기',
+  '우산 씌워주기', '겉옷 덮어주기', '간호하기', '죽 끓여주기', '밥 먹여주기', '약 챙겨주기',
+  '붕대 감아주기', '밴드 붙여주기', '연고 발라주기', '열 재주기', '이불 덮어주기',
+  '업어주기', '공주님 안기', '부축하기', '수건으로 닦아주기', '드라이기 말려주기',
+  '머리 감겨주기', '커피 타주기', '우유 데워주기', '야식 만들어주기', '도시락 싸주기',
+  '장 봐주기', '짐 들어주기', '신발 끈 묶어주기', '넥타이 매주기', '단추 채워주기',
+  '지퍼 올려주기', '장갑 끼워주기', '목도리 둘러주기', '핫팩 건네기', '부채질해주기',
+  '잠들 때까지 지켜보기', '깨워주기', '알람 대신 울려주기', '마중 나가기', '배웅하기',
+  '집까지 데려오기', '재워주기', '같이 요리하기', '설거지 내기하기', '청소 돕기',
+  '빨래 개주기', '가방 메주기', '안경 닦아주기', '책 읽어주기', '공부 알려주기',
+  '필기 빌려주기', '노트 훔쳐보기', '사진 찍어주기', '그림 그려주기', '선물 숨겨두기',
+  '총 겨누기', '칼 겨누기', '목 조르기', '멱살 잡기', '벽에 밀치기', '바닥에 눕히기',
+  '손목 잡기', '발목 잡기', '수갑 채우기', '밧줄로 묶기', '입 막기', '눈 가리기',
+  '감금하기', '납치하기', '구출하기', '탈출하기', '도망치기', '추격하기', '숨겨주기',
+  '대신 맞기', '몸 던져 막기', '피 닦아주기', '상처 핥아주기', '독 빼주기', '치료해주기',
+  '기절한 몸 옮기기', '주워오기', '길들이기', '복종시키기', '반항하기', '배신하기',
+  '배신 용서하기', '거래 제안하기', '협박하기', '약점 잡기', '증거 숨기기', '정체 들키기',
+  '정체 밝히기', '가면 벗기기', '목줄 채우기', '목줄 끊기', '계약 맺기', '저주 풀기',
+  '저주 대신 받기', '피 마시기', '피 나눠주기', '마력 주입하기', '영혼 공유하기',
+  '기억 지우기', '기억 되찾게 하기', '꿈속에서 만나기', '시간 되돌리기', '소원 들어주기',
+  '기도 들어주기', '제물로 바치기', '신탁 내리기', '봉인 풀기', '봉인하기'
+];
+
 const COUNT_OPTIONS = [100, 300, 500, 1000, 3000, 5000, 10000];
+const EMERGENCY_COOLDOWN_MS = 180000;
 
-const EMERGENCY_COOLDOWN_MS = 180000; // 3분
-
-// 대기열 (2인, 3인, 4인)
 const queues = { 2: [], 3: [], 4: [] };
-// 활성 방 목록
 const rooms = new Map();
 
 function pick(arr) {
@@ -30,7 +110,7 @@ function pick(arr) {
 
 function makeRoomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let out = 'BKDK-';
+  let out = 'WR-';
   for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
   return out;
 }
@@ -64,13 +144,9 @@ function leaveCurrentRoom(socket, reason = '나갔습니다.') {
   room.participants = room.participants.filter((p) => p.id !== socket.id);
 
   if (target) {
-    io.to(roomCode).emit('systemMessage', {
-      text: `${target.name}님이 ${reason}`
-    });
+    io.to(roomCode).emit('systemMessage', { text: `${target.name}님이 ${reason}` });
   }
-  io.to(roomCode).emit('participantsUpdate', {
-    participants: room.participants
-  });
+  io.to(roomCode).emit('participantsUpdate', { participants: room.participants });
 
   if (room.participants.length === 0) {
     rooms.delete(roomCode);
@@ -80,23 +156,16 @@ function leaveCurrentRoom(socket, reason = '나갔습니다.') {
 io.on('connection', (socket) => {
   broadcastOnline();
 
-  // 매칭 대기열 참가 (혼자 시작 불가 - 정원만큼 다 차야 방 생성)
   socket.on('joinQueue', ({ capacity, nickname }) => {
     const cap = [2, 3, 4].includes(Number(capacity)) ? Number(capacity) : 2;
-    const name = (String(nickname || '').trim().slice(0, 12)) || `익명${Math.floor(10 + Math.random() * 89)}`;
+    const name = String(nickname || '').trim().slice(0, 12) || `익명${Math.floor(10 + Math.random() * 89)}`;
 
     removeFromQueues(socket.id);
     leaveCurrentRoom(socket, '다른 매칭으로 이동했습니다.');
 
     queues[cap].push({ id: socket.id, name });
-    socket.emit('queueStatus', {
-      capacity: cap,
-      waiting: queues[cap].length,
-      users: queues[cap].map((u) => u.name)
-    });
     broadcastOnline();
 
-    // 해당 인원수 대기열에 사람이 다 모였을 때만 매칭 성사!
     if (queues[cap].length >= cap) {
       const matched = queues[cap].splice(0, cap);
       const roomCode = makeRoomCode();
@@ -140,10 +209,8 @@ io.on('connection', (socket) => {
         targetMode: room.targetMode,
         participants: room.participants
       });
-
       broadcastOnline();
     } else {
-      // 대기 중인 같은 정원 인원에게 실시간 대기 현황 전송
       queues[cap].forEach((u) => {
         io.to(u.id).emit('queueStatus', {
           capacity: cap,
@@ -154,13 +221,11 @@ io.on('connection', (socket) => {
     }
   });
 
-  // 매칭 취소
   socket.on('cancelQueue', () => {
     removeFromQueues(socket.id);
     broadcastOnline();
   });
 
-  // 채팅 전송
   socket.on('chatMessage', ({ text }) => {
     const roomCode = socket.data.roomCode;
     const room = roomCode && rooms.get(roomCode);
@@ -178,12 +243,9 @@ io.on('connection', (socket) => {
       text: clean,
       ts: Date.now()
     });
-    io.to(roomCode).emit('participantsUpdate', {
-      participants: room.participants
-    });
+    io.to(roomCode).emit('participantsUpdate', { participants: room.participants });
   });
 
-  // 탈출 버저 성공
   socket.on('escapeSuccess', () => {
     const roomCode = socket.data.roomCode;
     const room = roomCode && rooms.get(roomCode);
@@ -192,21 +254,14 @@ io.on('connection', (socket) => {
     if (!p) return;
     p.escaped = true;
 
-    io.to(roomCode).emit('systemMessage', {
-      text: `${p.name}님이 글자 수를 달성해 탈출했습니다!`
-    });
-    io.to(roomCode).emit('participantsUpdate', {
-      participants: room.participants
-    });
+    io.to(roomCode).emit('systemMessage', { text: `${p.name}님이 글자 수를 달성해 탈출했습니다!` });
+    io.to(roomCode).emit('participantsUpdate', { participants: room.participants });
   });
 
-  // 3인·4인 방 추방 투표 시작
   socket.on('startKickVote', ({ targetId }) => {
     const roomCode = socket.data.roomCode;
     const room = roomCode && rooms.get(roomCode);
-    if (!room || room.capacity < 3) return;
-    if (room.vote) return; // 이미 투표 진행 중
-    if (targetId === socket.id) return;
+    if (!room || room.capacity < 3 || room.vote || targetId === socket.id) return;
 
     const target = room.participants.find((p) => p.id === targetId);
     if (!target) return;
@@ -215,26 +270,19 @@ io.on('connection', (socket) => {
       targetId: target.id,
       targetName: target.name,
       initiatorId: socket.id,
-      votes: { [socket.id]: 'yes' } // 발의자 자동 찬성
+      votes: { [socket.id]: 'yes' }
     };
 
     const eligibleCount = Math.max(1, room.participants.length - 1);
     const needed = Math.floor(eligibleCount / 2) + 1;
 
-    io.to(roomCode).emit('voteUpdate', {
-      vote: room.vote,
-      yesCount: 1,
-      noCount: 0,
-      needed
-    });
+    io.to(roomCode).emit('voteUpdate', { vote: room.vote, yesCount: 1, noCount: 0, needed });
   });
 
-  // 투표 참여 (추방 대상자 본인은 서버에서 차단)
   socket.on('castVote', ({ choice }) => {
     const roomCode = socket.data.roomCode;
     const room = roomCode && rooms.get(roomCode);
-    if (!room || !room.vote) return;
-    if (room.vote.targetId === socket.id) return; // 대상자 투표 금지
+    if (!room || !room.vote || room.vote.targetId === socket.id) return;
 
     room.vote.votes[socket.id] = choice === 'yes' ? 'yes' : 'no';
 
@@ -251,28 +299,18 @@ io.on('connection', (socket) => {
 
       io.to(targetId).emit('kicked', { reason: '투표에 의해 방에서 추방되었습니다.' });
       const targetSocket = io.sockets.sockets.get(targetId);
-      if (targetSocket) {
-        leaveCurrentRoom(targetSocket, '투표로 추방되었습니다.');
-      }
+      if (targetSocket) leaveCurrentRoom(targetSocket, '투표로 추방되었습니다.');
       io.to(roomCode).emit('voteClosed', { result: 'kicked', targetName });
     } else if (noCount >= needed || yesCount + noCount >= eligibleCount) {
       const targetName = room.vote.targetName;
       room.vote = null;
-      io.to(roomCode).emit('systemMessage', {
-        text: `${targetName}님에 대한 추방 투표가 부결되었습니다.`
-      });
+      io.to(roomCode).emit('systemMessage', { text: `${targetName}님에 대한 추방 투표가 부결되었습니다.` });
       io.to(roomCode).emit('voteClosed', { result: 'rejected', targetName });
     } else {
-      io.to(roomCode).emit('voteUpdate', {
-        vote: room.vote,
-        yesCount,
-        noCount,
-        needed
-      });
+      io.to(roomCode).emit('voteUpdate', { vote: room.vote, yesCount, noCount, needed });
     }
   });
 
-  // 2인 방 비상탈출 (입장 후 3분 경과 서버 검증)
   socket.on('emergencyExit', () => {
     const roomCode = socket.data.roomCode;
     const room = roomCode && rooms.get(roomCode);
@@ -280,9 +318,7 @@ io.on('connection', (socket) => {
 
     const elapsed = Date.now() - room.enteredAt;
     if (elapsed < EMERGENCY_COOLDOWN_MS) {
-      socket.emit('emergencyDenied', {
-        leftMs: EMERGENCY_COOLDOWN_MS - elapsed
-      });
+      socket.emit('emergencyDenied', { leftMs: EMERGENCY_COOLDOWN_MS - elapsed });
       return;
     }
 
@@ -303,5 +339,5 @@ io.on('connection', (socket) => {
 
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-  console.log(`썰못방 서버 실행 중: http://localhost:${PORT}`);
+  console.log(`bkdk-white-room 서버 실행 중: http://localhost:${PORT}`);
 });

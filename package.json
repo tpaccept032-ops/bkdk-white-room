@@ -1,7 +1,7 @@
 {
   "name": "bkdk-white-room",
   "version": "1.0.0",
-  "description": "썰못방 캇데쿠 에디션 - 실시간 랜덤 매칭 서버",
+  "private": true,
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
