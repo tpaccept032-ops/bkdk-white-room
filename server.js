@@ -2,6 +2,7 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
+const fs = require('fs');
 
 const app = express();
 const server = http.createServer(app);
@@ -14,31 +15,39 @@ const io = new Server(server, {
   }
 });
 
-// index.html이 저장소 최상단에 있으므로 __dirname 사용
-const PUBLIC_DIR = __dirname;
-app.use(express.static(PUBLIC_DIR));
+// GitHub 루트에 index.html이 있는 구조 우선, 없으면 public/index.html 사용
+const ROOT_HTML = path.join(__dirname, 'index.html');
+const PUBLIC_HTML = path.join(__dirname, 'public', 'index.html');
+const HTML_PATH = fs.existsSync(ROOT_HTML) ? ROOT_HTML : PUBLIC_HTML;
+
+app.use(express.static(__dirname));
+if (fs.existsSync(path.join(__dirname, 'public'))) {
+  app.use(express.static(path.join(__dirname, 'public')));
+}
 
 app.get('/', (req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+  res.sendFile(HTML_PATH);
 });
 
+// 판타지 AU 제거 + 십걸/신십걸/카미십걸/동양풍/서양풍/K패치 및 AU 확장
 const REEL1_TOPICS = [
-  '프로 히어로', '유에이 고등학교', '마피아', '인어', '신×인간', '오메가버스', '센티넬버스',
-  '네임버스', '하나하키', '아포칼립스', '좀비 사태', '사극', '동양풍', '서양 판타지',
-  '로맨스 판타지', '퇴마사', '사신', '뱀파이어', '수인', '요괴', '천사×악마',
-  '대학생 캠퍼스', '오피스 직장인', '연예계 아이돌', '배우×매니저', '카페 알바', '편의점 야간',
-  '기숙사 룸메이트', '동거', '소꿉친구', '회귀', '타임루프', '평행세계', '기억상실',
-  '개성 사고', '유아화', '소형화', '빌런 데쿠', '빌런 바쿠고', '스파이', '형사×용의자',
-  '의사×환자', '교사×제자', '왕×기사', '마법학교', '드래곤', '구미호', '도깨비',
-  '우주선 조난', '사이버펑크', '느와르', '탐정', '해적', '서커스', '호텔리어',
-  '요리사', '밴드', '스포츠 선수', '야쿠자', '경호원', '암살자', '비밀결사',
-  '폐병원', '무인도', '설산 조난', '비 오는 골목', '막차 놓친 밤', '옥상', '보건실',
-  '도서관', '노래방', '게임 속', '소설 빙의', '계약 연애', '위장 결혼', '정략 결혼',
-  '이웃사촌', '선후배', '군대', '경찰', '소방관', '법정', '방송국', '미술관',
-  '꽃집', '책방', '바(Bar)', '옥탑방', '한옥', '온천 여행', '여름 축제', '크리스마스',
-  '할로윈', '졸업식', '입학식', '체육대회', '수학여행', '합숙 훈련', '야간 순찰',
-  '재난 현장', '비밀 기지', '연구실', '감옥', '경매장', '무도회', '가면 파티',
-  '폐교', '지하철', '기차 여행', '바닷가', '숲속 오두막', '장례식', '동창회'
+  '프로 히어로', '유에이 고등학교', '십걸', '신십걸', '카미십걸',
+  '동양풍', '서양풍', 'K패치', '마피아', '오메가버스', '센티넬버스',
+  '네임버스', '하나하키', '아포칼립스', '좀비 사태', '사극', '퇴마사',
+  '뱀파이어', '수인', '요괴', '대학생 캠퍼스', '오피스 직장인', '연예계 아이돌',
+  '배우×매니저', '카페 알바', '편의점 야간', '기숙사 룸메이트', '동거', '소꿉친구',
+  '회귀', '타임루프', '평행세계', '기억상실', '개성 사고', '유아화', '소형화',
+  '빌런 데쿠', '빌런 바쿠고', '스파이', '형사×용의자', '의사×환자', '교사×제자',
+  '사이버펑크', '느와르', '탐정', '호텔리어', '요리사', '밴드', '스포츠 선수',
+  '야쿠자', '경호원', '암살자', '비밀결사', '폐병원', '무인도', '설산 조난',
+  '비 오는 골목', '막차 놓친 밤', '옥상', '보건실', '도서관', '노래방',
+  '계약 연애', '위장 결혼', '정략 결혼', '이웃사촌', '선후배', '군대', '경찰',
+  '소방관', '법정', '방송국', '미술관', '꽃집', '책방', '바(Bar)', '옥탑방',
+  '한옥', '온천 여행', '여름 축제', '크리스마스', '할로윈', '졸업식', '입학식',
+  '체육대회', '수학여행', '합숙 훈련', '야간 순찰', '재난 현장', '비밀 기지',
+  '연구실', '감옥', '경매장', '무도회', '가면 파티', '폐교', '지하철', '기차 여행',
+  '바닷가', '숲속 오두막', '장례식', '동창회', '무협 AU', '학원물 AU', '해커 AU',
+  '전쟁 AU', '감금 AU', '구원 AU', '환생 AU'
 ];
 
 const REEL2_PAIRS = [
@@ -61,7 +70,7 @@ const REEL2_PAIRS = [
   '지친 바쿠고가 미도리야에게', '지친 미도리야가 바쿠고에게',
   '초조한 바쿠고가 미도리야에게', '초조한 미도리야가 바쿠고에게',
   '오해한 바쿠고가 미도리야에게', '오해한 미도리야가 바쿠고에게',
-  '고집 부리는 바쿠고에게 미도리야가', '고집 부리는 미도리야가 바쿠고가',
+  '고집 부리는 바쿠고에게 미도리야가', '고집 부리는 미도리야가 바쿠고에게',
   '먼저 떠난 바쿠고에게 미도리야가', '먼저 떠난 미도리야에게 바쿠고가',
   '밤샘한 바쿠고가 미도리야에게', '밤샘한 미도리야가 바쿠고에게',
   '우연히 마주친 바쿠고가 미도리야에게', '우연히 마주친 미도리야가 바쿠고에게'
@@ -93,13 +102,13 @@ const REEL3_ACTIONS = [
   '대신 맞기', '몸 던져 막기', '피 닦아주기', '상처 핥아주기', '독 빼주기', '치료해주기',
   '기절한 몸 옮기기', '주워오기', '길들이기', '복종시키기', '반항하기', '배신하기',
   '배신 용서하기', '거래 제안하기', '협박하기', '약점 잡기', '증거 숨기기', '정체 들키기',
-  '정체 밝히기', '가면 벗기기', '목줄 채우기', '목줄 끊기', '계약 맺기', '저주 풀기',
-  '저주 대신 받기', '피 마시기', '피 나눠주기', '마력 주입하기', '영혼 공유하기',
-  '기억 지우기', '기억 되찾게 하기', '꿈속에서 만나기', '시간 되돌리기', '소원 들어주기',
-  '기도 들어주기', '제물로 바치기', '신탁 내리기', '봉인 풀기', '봉인하기'
+  '정체 밝히기', '가면 벗기기', '목줄 채우기', '목줄 끊기', '계약 맺기', '기억 지우기',
+  '기억 되찾게 하기', '꿈속에서 만나기', '시간 되돌리기', '소원 들어주기', '기도 들어주기',
+  '손깍지 끼기', '입술 깨물기', '소매 잡아당기기', '문틈으로 엿보기', '등 맞대기',
+  '품속에 파고들기', '이마에 뽀뽀하기', '사이드미러로 보기', '취조하기', '위장 잠입하기'
 ];
 
-const COUNT_OPTIONS = [100, 300, 500, 1000, 3000, 5000, 10000];
+const BASE_COUNT_OPTIONS = [100, 300, 500, 1000, 3000, 5000, 10000];
 const EMERGENCY_COOLDOWN_MS = 180000;
 
 const queues = { 2: [], 3: [], 4: [] };
@@ -133,6 +142,44 @@ function removeFromQueues(socketId) {
   });
 }
 
+function isRoomAllCleared(room) {
+  if (!room || room.participants.length === 0) return false;
+  if (room.targetMode === 'combined') {
+    const total = room.participants.reduce((sum, p) => sum + p.chars, 0);
+    return total >= room.targetChars;
+  }
+  return room.participants.every((p) => p.chars >= room.targetChars);
+}
+
+function checkAndEmitAllCleared(room) {
+  if (room.buzzerTriggered) return;
+  if (isRoomAllCleared(room)) {
+    room.allCleared = true;
+    io.to(room.code).emit('allClearedReady', {
+      targetChars: room.targetChars,
+      targetMode: room.targetMode
+    });
+  }
+}
+
+function handlePeerLeftCopyPrompt(room, remainingSocketId) {
+  if (!remainingSocketId) return;
+  const remSocket = io.sockets.sockets.get(remainingSocketId);
+  if (!remSocket) return;
+  const logs = room.logsBySocket[remainingSocketId] || { mine: [], others: [] };
+  remSocket.emit('peerLeftForceCopy', {
+    reason: '상대방이 나갔습니다!',
+    myTexts: logs.mine,
+    otherTexts: logs.others
+  });
+  room.participants = room.participants.filter((p) => p.id !== remainingSocketId);
+  remSocket.leave(room.code);
+  remSocket.data.roomCode = null;
+  if (room.participants.length === 0) {
+    rooms.delete(room.code);
+  }
+}
+
 function leaveCurrentRoom(socket, reason = '나갔습니다.') {
   const roomCode = socket.data.roomCode;
   if (!roomCode) return;
@@ -149,8 +196,16 @@ function leaveCurrentRoom(socket, reason = '나갔습니다.') {
   }
   io.to(roomCode).emit('participantsUpdate', { participants: room.participants });
 
+  // 2인 방이거나 3~4인 방에서 1명만 남았을 때: 남은 사람에게 복사 화면 강제 전환
+  if (room.participants.length === 1) {
+    handlePeerLeftCopyPrompt(room, room.participants[0].id);
+    return;
+  }
+
   if (room.participants.length === 0) {
     rooms.delete(roomCode);
+  } else {
+    checkAndEmitAllCleared(room);
   }
 }
 
@@ -170,7 +225,15 @@ io.on('connection', (socket) => {
     if (queues[cap].length >= cap) {
       const matched = queues[cap].splice(0, cap);
       const roomCode = makeRoomCode();
-      const targetChars = pick(COUNT_OPTIONS);
+      const countPool = cap === 4 ? [...BASE_COUNT_OPTIONS, 20000] : BASE_COUNT_OPTIONS;
+      const targetChars = pick(countPool);
+      const targetMode = targetChars >= 5000 ? 'combined' : 'individual';
+
+      const logsBySocket = {};
+      matched.forEach((u) => {
+        logsBySocket[u.id] = { mine: [], others: [] };
+      });
+
       const room = {
         code: roomCode,
         capacity: cap,
@@ -181,7 +244,10 @@ io.on('connection', (socket) => {
           r3: pick(REEL3_ACTIONS)
         },
         targetChars,
-        targetMode: targetChars >= 5000 ? 'combined' : 'individual',
+        targetMode,
+        allCleared: false,
+        buzzerTriggered: false,
+        logsBySocket,
         participants: matched.map((u) => ({
           id: u.id,
           name: u.name,
@@ -238,6 +304,12 @@ io.on('connection', (socket) => {
     if (!p) return;
     p.chars += clean.length;
 
+    room.participants.forEach((member) => {
+      if (!room.logsBySocket[member.id]) room.logsBySocket[member.id] = { mine: [], others: [] };
+      if (member.id === socket.id) room.logsBySocket[member.id].mine.push(clean);
+      else room.logsBySocket[member.id].others.push(clean);
+    });
+
     io.to(roomCode).emit('chatMessage', {
       senderId: socket.id,
       sender: p.name,
@@ -245,18 +317,19 @@ io.on('connection', (socket) => {
       ts: Date.now()
     });
     io.to(roomCode).emit('participantsUpdate', { participants: room.participants });
+    checkAndEmitAllCleared(room);
   });
 
-  socket.on('escapeSuccess', () => {
+  socket.on('pressEscapeBuzzer', () => {
     const roomCode = socket.data.roomCode;
     const room = roomCode && rooms.get(roomCode);
-    if (!room) return;
-    const p = room.participants.find((u) => u.id === socket.id);
-    if (!p) return;
-    p.escaped = true;
+    if (!room || !isRoomAllCleared(room)) return;
+    room.buzzerTriggered = true;
+    room.participants.forEach((p) => { p.escaped = true; });
 
-    io.to(roomCode).emit('systemMessage', { text: `${p.name}님이 글자 수를 달성해 탈출했습니다!` });
-    io.to(roomCode).emit('participantsUpdate', { participants: room.participants });
+    io.to(roomCode).emit('escapeConfirmedOpenDoor', {
+      participants: room.participants
+    });
   });
 
   socket.on('startKickVote', ({ targetId }) => {
@@ -276,7 +349,6 @@ io.on('connection', (socket) => {
 
     const eligibleCount = Math.max(1, room.participants.length - 1);
     const needed = Math.floor(eligibleCount / 2) + 1;
-
     io.to(roomCode).emit('voteUpdate', { vote: room.vote, yesCount: 1, noCount: 0, needed });
   });
 
@@ -286,7 +358,6 @@ io.on('connection', (socket) => {
     if (!room || !room.vote || room.vote.targetId === socket.id) return;
 
     room.vote.votes[socket.id] = choice === 'yes' ? 'yes' : 'no';
-
     const eligibleCount = Math.max(1, room.participants.length - 1);
     const needed = Math.floor(eligibleCount / 2) + 1;
     const vals = Object.values(room.vote.votes);
@@ -297,7 +368,6 @@ io.on('connection', (socket) => {
       const targetId = room.vote.targetId;
       const targetName = room.vote.targetName;
       room.vote = null;
-
       io.to(targetId).emit('kicked', { reason: '투표에 의해 방에서 추방되었습니다.' });
       const targetSocket = io.sockets.sockets.get(targetId);
       if (targetSocket) leaveCurrentRoom(targetSocket, '투표로 추방되었습니다.');
